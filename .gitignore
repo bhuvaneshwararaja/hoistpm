@@ -1,0 +1,9 @@
+/target
+node_modules/
+/website/dist
+*.log
+.DS_Store
+/benchmarks/.work
+/tests/compatibility/.work
+.claude/
+/spec.md

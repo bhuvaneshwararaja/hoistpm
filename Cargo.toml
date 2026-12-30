@@ -1,0 +1,69 @@
+[workspace]
+resolver = "2"
+members = ["crates/*", "tests/integration"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.89"
+
+[workspace.dependencies]
+rnpm-semver = { path = "crates/rnpm-semver" }
+rnpm-manifest = { path = "crates/rnpm-manifest" }
+rnpm-config = { path = "crates/rnpm-config" }
+rnpm-integrity = { path = "crates/rnpm-integrity" }
+rnpm-cache = { path = "crates/rnpm-cache" }
+rnpm-registry = { path = "crates/rnpm-registry" }
+rnpm-fetcher = { path = "crates/rnpm-fetcher" }
+rnpm-extractor = { path = "crates/rnpm-extractor" }
+rnpm-lockfile = { path = "crates/rnpm-lockfile" }
+rnpm-resolver = { path = "crates/rnpm-resolver" }
+rnpm-workspace = { path = "crates/rnpm-workspace" }
+rnpm-security = { path = "crates/rnpm-security" }
+rnpm-lifecycle = { path = "crates/rnpm-lifecycle" }
+rnpm-installer = { path = "crates/rnpm-installer" }
+rnpm-telemetry = { path = "crates/rnpm-telemetry" }
+rnpm-core = { path = "crates/rnpm-core" }
+
+anyhow = "1"
+thiserror = "2"
+base64 = "0.22"
+bytes = "1"
+clap = { version = "4", features = ["derive"] }
+dashmap = "6"
+flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
+futures = "0.3"
+globset = "0.4"
+hex = "0.4"
+ignore = "0.4"
+indexmap = { version = "2", features = ["serde"] }
+indicatif = "0.17"
+libc = "0.2"
+mimalloc = { version = "0.1", default-features = false }
+percent-encoding = "2"
+rayon = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "http2", "gzip", "brotli", "stream", "charset"] }
+rustc-hash = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "raw_value"] }
+sha1 = { version = "0.10" }
+sha2 = { version = "0.10" }
+tar = { version = "0.4", default-features = false }
+tempfile = "3"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "fs", "process", "io-util", "net", "signal"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+url = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+panic = "unwind"
+strip = "symbols"
+
+[profile.dev]
+debug = 1
+[profile.dev.package."*"]
+opt-level = 2

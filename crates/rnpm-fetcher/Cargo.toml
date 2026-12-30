@@ -1,0 +1,26 @@
+[package]
+name = "rnpm-fetcher"
+description = "Package artifact acquisition: registry, remote, file and git"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+rnpm-manifest.workspace = true
+rnpm-config.workspace = true
+rnpm-integrity.workspace = true
+rnpm-cache.workspace = true
+rnpm-registry.workspace = true
+rnpm-extractor.workspace = true
+rnpm-telemetry.workspace = true
+anyhow.workspace = true
+bytes.workspace = true
+dashmap.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+serde_json.workspace = true
+futures.workspace = true
+url.workspace = true
+tempfile.workspace = true
+rnpm-semver.workspace = true

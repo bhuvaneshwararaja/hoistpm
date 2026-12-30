@@ -1,0 +1,13 @@
+{
+  "name": "@acme/ui",
+  "version": "1.0.0",
+  "peerDependencies": {
+    "react": ">=17"
+  },
+  "dependencies": {
+    "clsx": "^2.0.0"
+  },
+  "devDependencies": {
+    "react": "^18.0.0"
+  }
+}

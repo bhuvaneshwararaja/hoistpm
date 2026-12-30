@@ -1,0 +1,13 @@
+{
+  "name": "react-native",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "react": "18.3.1",
+    "react-native": "0.75.0"
+  },
+  "devDependencies": {
+    "@react-native/babel-preset": "0.75.0",
+    "@react-native/metro-config": "0.75.0"
+  }
+}

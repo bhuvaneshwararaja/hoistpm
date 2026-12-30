@@ -1,0 +1,11 @@
+{
+  "name": "peer-conflict",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0",
+    "@material-ui/core": "^4.12.0",
+    "enzyme-adapter-react-16": "^1.15.0"
+  }
+}

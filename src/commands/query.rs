@@ -4,13 +4,15 @@ use crate::commands::graph::Graph;
 use crate::commands::project::Importer;
 use crate::commands::{install, iso_now, Ctx, InstallArgs};
 use anyhow::{Context, Result};
+use crate::exports::Entry;
 use crate::lockfile::{Lockfile, HIDDEN};
 use crate::manifest::{fail, locale_cmp, DepType, Manifest, Spec, SpecKind};
 use crate::registry::PickOptions;
 use crate::security::{bulk_request, cyclonedx, spdx, AuditReport, Component};
 use crate::semver::{Range, Version};
 use serde_json::{json, Map, Value};
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::path::PathBuf;
 use std::sync::Arc;
 
 /// The lockfile with the current manifests of the project's own packages.
@@ -279,6 +281,7 @@ pub async fn impact(ctx: &Arc<Ctx>, arg: &str) -> Result<Value> {
         }
         breaking = json!({"version": v, "semverMajor": major});
     }
+    let uses = uses(ctx, &l, &name, target.as_deref()).await?;
     ctx.say("");
     for (f, spec, ty, _, ok) in &direct {
         let mark = match ok {
@@ -288,11 +291,106 @@ pub async fn impact(ctx: &Arc<Ctx>, arg: &str) -> Result<Value> {
         };
         ctx.say(format!("  {mark}{} ({} {name}@\"{spec}\")", if g.locs[*f].is_empty() { "the root project".into() } else { g.id(*f) }, ty.as_str()));
     }
+    let plural = |n: usize| if n == 1 { "" } else { "s" };
+    let max = if ctx.cfg.flag("all") { usize::MAX } else { 10 };
+    if uses.places.is_empty() {
+        ctx.say("\nYour own files do not import it.");
+    } else {
+        let files: BTreeSet<&str> = uses.places.iter().map(|p| p.file.as_str()).collect();
+        ctx.say(format!("\nImported in {} of your files:", files.len()));
+        for p in uses.places.iter().take(max) {
+            let names = p.names.iter().map(|n| n.strip_prefix("default.").unwrap_or(n)).collect::<BTreeSet<_>>().into_iter().collect::<Vec<_>>().join(", ");
+            let from = if p.entry == "." { String::new() } else { format!("  from {name}{}", &p.entry[1..]) };
+            ctx.say(format!("  {}:{}  {names}{from}", p.file, p.line));
+        }
+        if uses.places.len() > max {
+            ctx.say(format!("  and {} more; --all shows them", uses.places.len() - max));
+        }
+    }
+    if let (Some(t), false) = (&target, uses.places.is_empty()) {
+        let v = t.version.as_deref().unwrap_or("");
+        if !uses.removed.is_empty() {
+            ctx.say(format!("\nYou use {} export{} that {v} no longer has:", uses.removed.len(), plural(uses.removed.len())));
+            for (what, places) in &uses.removed {
+                let more = if places.len() > 1 { format!(" and {} more", places.len() - 1) } else { String::new() };
+                ctx.say(format!("  {what}  in {}{more}", places[0]));
+            }
+        }
+        if !uses.unknown.is_empty() {
+            ctx.say(format!("\nCould not tell whether {v} still has: {}", uses.unknown.iter().cloned().collect::<Vec<_>>().join(", ")));
+        } else if uses.removed.is_empty() {
+            ctx.say(format!("\n{v} still has every export that you use. What they do may have changed."));
+        }
+    }
     Ok(json!({
         "name": name, "installed": cur, "entryPoints": entry, "target": breaking,
+        "uses": uses.places.iter().map(|p| json!({"file": p.file, "line": p.line, "entry": p.entry, "names": p.names})).collect::<Vec<_>>(),
+        "removed": uses.removed.iter().map(|(n, p)| json!({"name": n, "uses": p})).collect::<Vec<_>>(),
+        "unknown": uses.unknown,
         "directDependents": direct.iter().map(|d| json!({"from": g.id(d.0), "location": g.locs[d.0], "spec": d.1, "type": d.2.as_str(), "accepts": d.4})).collect::<Vec<_>>(),
         "transitiveDependents": all.iter().map(|i| g.id(*i)).collect::<Vec<_>>()
     }))
+}
+
+#[derive(Default)]
+struct Uses {
+    places: Vec<Place>,
+    /// Exports the target version no longer has, and where they are used.
+    removed: BTreeMap<String, Vec<String>>,
+    unknown: BTreeSet<String>,
+}
+
+struct Place {
+    file: String,
+    line: usize,
+    entry: String,
+    names: BTreeSet<String>,
+}
+
+/// Where the project's own files use a package, and which of the exports they
+/// use are gone in `target`.
+async fn uses(ctx: &Ctx, l: &Lockfile, name: &str, target: Option<&Manifest>) -> Result<Uses> {
+    let root = &ctx.cfg.root;
+    let ws = crate::workspace::discover(root, &Manifest::read(root)?.workspaces)?;
+    let mut out = Uses::default();
+    let new = match target {
+        Some(t) => {
+            let tarball = t.dist.tarball.as_deref().context("the registry gives no tarball for this version")?;
+            Some(ctx.fetcher.ensure(name, &t.id(), tarball, t.dist.integrity.as_deref()).await?.dir)
+        }
+        None => None,
+    };
+    let mut entries: HashMap<(PathBuf, String), Option<Entry>> = HashMap::new();
+    for (home, files) in crate::commands::check::read_sources(root, &ws) {
+        // Workspaces can have different versions.
+        let old = l.resolve(&home, name).map(|loc| root.join(l.follow(&loc)));
+        for f in &files {
+            let file = crate::commands::check::shown(root, &f.path);
+            for i in f.imports.iter().flatten().filter(|i| i.package == name) {
+                out.places.push(Place { file: file.clone(), line: i.line, entry: i.entry.clone(), names: i.names.clone() });
+                let (Some(old), Some(new)) = (&old, &new) else { continue };
+                let mut read = |d: &PathBuf| entries.entry((d.clone(), i.entry.clone())).or_insert_with(|| Entry::read(d, &i.entry)).clone();
+                let at = format!("{file}:{}", i.line);
+                let label = format!("{name}{}", &i.entry[1..]);
+                match (read(old), read(new)) {
+                    (Some(_), None) => out.removed.entry(format!("{label} (the whole entry point)")).or_default().push(at),
+                    (Some(a), Some(b)) => {
+                        for n in &i.names {
+                            let shown = n.strip_prefix("default.").unwrap_or(n);
+                            let shown = if i.entry == "." { shown.to_string() } else { format!("{shown} from {label}") };
+                            match b.removed(&a, n) {
+                                Some(true) => out.removed.entry(shown).or_default().push(at.clone()),
+                                None => _ = out.unknown.insert(shown),
+                                Some(false) => {}
+                            }
+                        }
+                    }
+                    (None, _) => _ = out.unknown.insert(label),
+                }
+            }
+        }
+    }
+    Ok(out)
 }
 
 pub async fn outdated(ctx: &Arc<Ctx>, args: &[String]) -> Result<Value> {

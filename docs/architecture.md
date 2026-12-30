@@ -20,7 +20,9 @@ only modules listed above it.
 | `installer` | store to `node_modules`, incremental diffs, `.bin` |
 | `lifecycle` | running scripts with npm's environment |
 | `security` | policies, script approval, advisories, licenses, SBOMs |
-| `imports` | which packages the project's source files import |
+| `imports` | which packages, and which of their exports, the project's source files use |
+| `exports` | what a published package exports, read without running it |
+| `tools` | running other package managers on a copy, and reading any `node_modules` layout |
 | `commands` | what each command does |
 | `main`, `flags` | argument parsing and output |
 

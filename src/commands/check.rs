@@ -24,6 +24,16 @@ impl Provider for Offline {
     }
 }
 
+/// The dependency tree of a lockfile, for the current `package.json` files.
+pub fn tree(root: &Path, lock: &Lockfile, legacy_peer_deps: bool) -> Result<Tree> {
+    let manifest = Manifest::read(root)?;
+    let ws = crate::workspace::discover(root, &manifest.workspaces)?;
+    let mut t = Tree::new(root, manifest, legacy_peer_deps, false)?;
+    load_lock(&mut t, lock, &Offline)?;
+    t.add_workspaces(&ws);
+    Ok(t)
+}
+
 pub fn check(ctx: &Ctx) -> Result<(Value, bool)> {
     let root = &ctx.cfg.root;
     let on_disk = root.join(HIDDEN).exists();
@@ -31,12 +41,9 @@ pub fn check(ctx: &Ctx) -> Result<(Value, bool)> {
         fail!("ENOLOCK", "Nothing to check: there is no lockfile and nothing installed by npm or hoistpm. Run `hoistpm install` first.");
     }
     let lock = if on_disk { installed(ctx)? } else { project_lock(ctx)? };
-    let manifest = Manifest::read(root)?;
-    let ws = crate::workspace::discover(root, &manifest.workspaces)?;
+    let ws = crate::workspace::discover(root, &Manifest::read(root)?.workspaces)?;
     // Peers matter here even if the installation ignored them.
-    let mut t = Tree::new(root, manifest, false, false)?;
-    load_lock(&mut t, &lock, &Offline)?;
-    t.add_workspaces(&ws);
+    let t = tree(root, &lock, false)?;
 
     let sources = read_sources(root, &ws);
     let unreadable: Vec<String> = sources.iter().flat_map(|(_, f)| f).filter(|f| f.imports.is_none()).map(|f| shown(root, &f.path)).collect();
@@ -222,7 +229,7 @@ fn undeclared(t: &Tree, root: &Path, sources: &[(String, Vec<Source>)]) -> Vec<U
 }
 
 /// Source files by the project or workspace they belong to.
-fn read_sources(root: &Path, ws: &Workspaces) -> Vec<(String, Vec<Source>)> {
+pub fn read_sources(root: &Path, ws: &Workspaces) -> Vec<(String, Vec<Source>)> {
     let mut homes: HashMap<PathBuf, String> = ws.values().map(|w| (fsutil::normalize(&w.path), w.location.clone())).collect();
     homes.insert(root.to_path_buf(), String::new());
     let known: HashSet<PathBuf> = homes.keys().cloned().collect();
@@ -243,6 +250,6 @@ fn read_sources(root: &Path, ws: &Workspaces) -> Vec<(String, Vec<Source>)> {
     by.into_iter().collect()
 }
 
-fn shown(root: &Path, p: &Path) -> String {
+pub fn shown(root: &Path, p: &Path) -> String {
     p.strip_prefix(root).unwrap_or(p).display().to_string().replace('\\', "/")
 }

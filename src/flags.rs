@@ -7,14 +7,14 @@ const BOOLS: &[&str] = &[
     "all", "allow-same-version", "audit", "dry-run", "engine-strict", "force", "foreground-scripts", "fund", "git-tag-version",
     "global", "if-present", "ignore-scripts", "include-workspace-root", "json", "legacy-bundling", "legacy-peer-deps", "long",
     "offline", "optional", "package-lock", "package-lock-only", "parseable", "prefer-dedupe", "prefer-offline", "prefer-online",
-    "production", "progress", "save", "save-dev", "save-exact", "save-optional", "save-peer", "save-prod", "silent",
+    "production", "progress", "published", "save", "save-dev", "save-exact", "save-optional", "save-peer", "save-prod", "silent",
     "strict-peer-deps", "strict-ssl", "timing", "workspaces", "yes",
 ];
 const VALUES: &[&str] = &[
     "access", "audit-level", "before", "ca", "cafile", "call", "cpu", "depth", "fetch-retries", "fetch-timeout", "format",
     "globalconfig", "https-proxy", "include", "install-strategy", "libc", "link-method", "location", "lockfile-version", "loglevel",
     "maxsockets", "message", "min-release-age", "node-version", "noproxy", "omit", "only", "os", "otp", "pack-destination",
-    "package", "policy", "prefix", "preid", "proxy", "registry", "replace-registry-host", "hoistpm-cache", "save-prefix", "sbom-format",
+    "package", "policy", "prefix", "preid", "proxy", "registry", "replace-registry-host", "runs", "hoistpm-cache", "save-prefix", "sbom-format",
     "scope", "script-shell", "tag", "tag-version-prefix", "userconfig", "workspace",
 ];
 const SHORT: &[(char, &str, &str)] = &[

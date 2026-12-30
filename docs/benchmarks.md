@@ -1,5 +1,7 @@
 # Benchmarks
 
+To measure your own project, run [`hoistpm bench`](commands.md#hoistpm-bench).
+
 Measured on 30 December 2026 with hoistpm 0.1.0, npm 11.12.1, pnpm 10.26.0 and
 Bun 1.5.0. Median of three runs, with the fastest and slowest in parentheses.
 

@@ -11,6 +11,7 @@ use std::sync::Arc;
 mod cache;
 mod commands;
 mod config;
+mod exports;
 mod extractor;
 mod fetcher;
 mod flags;
@@ -25,6 +26,7 @@ mod resolver;
 mod security;
 mod semver;
 mod telemetry;
+mod tools;
 mod workspace;
 
 // On macOS the system allocator is as fast here and needs 40% less memory:
@@ -111,6 +113,14 @@ enum Cmd {
     Impact(Rest),
     /// Find what can break although the install succeeded
     Check(Rest),
+    /// Show what npm, pnpm or Bun would install differently for this project
+    Compare(Rest),
+    /// Find out whether the lockfile installs on other systems and Node.js versions
+    Predict(Rest),
+    /// Measure the installed package managers on this project
+    Bench(Rest),
+    /// Show how much space node_modules folders and caches take
+    Disk(Rest),
     /// Summarize licenses and check them against the policy
     Licenses(Rest),
     /// Generate a software bill of materials (--sbom-format=cyclonedx|spdx)
@@ -330,6 +340,10 @@ async fn dispatch(ctx: &Arc<Ctx>, c: Cmd) -> Result<(Value, i32)> {
             ok(core::impact(ctx, &r.args[0]).await?)
         }
         Cmd::Check(_) => graded(core::check(ctx)?),
+        Cmd::Compare(r) => graded(core::compare(ctx, &r.args)?),
+        Cmd::Predict(_) => graded(core::predict(ctx).await?),
+        Cmd::Bench(r) => ok(core::bench(ctx, &r.args)?),
+        Cmd::Disk(r) => ok(core::disk(ctx, &r.args)?),
         Cmd::Licenses(_) => graded(core::licenses(ctx)?),
         Cmd::Sbom(_) => ok(core::sbom(ctx)?),
         Cmd::Policy(_) => graded(core::policy(ctx)?),

@@ -6,6 +6,7 @@ use oxc_ast_visit::{walk, Visit};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use rayon::prelude::*;
+use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 
 const EXTENSIONS: [&str; 11] = ["js", "mjs", "cjs", "jsx", "ts", "mts", "cts", "tsx", "vue", "svelte", "astro"];
@@ -16,6 +17,11 @@ const STACK: usize = 512 << 20;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Import {
     pub package: String,
+    /// The entry point: `.`, or `./x` for `package/x`.
+    pub entry: String,
+    /// The exports that are used, as far as they can be seen. `default.x` is a
+    /// property of the default export.
+    pub names: BTreeSet<String>,
     pub line: usize,
 }
 
@@ -80,13 +86,17 @@ fn scripts(text: &str) -> Vec<(usize, &str)> {
     out
 }
 
-fn add(mut all: Vec<Import>, found: Vec<(String, u32)>, text: &str, offset: usize) -> Option<Vec<Import>> {
+fn add(mut all: Vec<Import>, found: Vec<Found>, text: &str, offset: usize) -> Option<Vec<Import>> {
     let line = |at: u32| text.as_bytes()[..offset + at as usize].iter().filter(|b| **b == b'\n').count() + 1;
-    all.extend(found.into_iter().filter_map(|(s, at)| Some(Import { package: package_of(&s)?.to_string(), line: line(at) })));
+    all.extend(found.into_iter().filter_map(|f| {
+        let package = package_of(&f.spec)?.to_string();
+        let rest = f.spec.split('?').next()?[package.len()..].trim_end_matches('/').to_string();
+        Some(Import { package, entry: format!(".{rest}"), names: f.names, line: line(f.at) })
+    }));
     Some(all)
 }
 
-fn parse(text: &str, ty: SourceType) -> Option<Vec<(String, u32)>> {
+fn parse(text: &str, ty: SourceType) -> Option<Vec<Found>> {
     let a = Allocator::default();
     let r = Parser::new(&a, text, ty).parse();
     if r.panicked {
@@ -97,30 +107,107 @@ fn parse(text: &str, ty: SourceType) -> Option<Vec<(String, u32)>> {
     Some(v.found)
 }
 
+struct Found {
+    spec: String,
+    at: u32,
+    names: BTreeSet<String>,
+}
+
 #[derive(Default)]
 struct Finder {
-    found: Vec<(String, u32)>,
+    found: Vec<Found>,
     in_try: usize,
+    /// Variables that hold a whole module, or with `true` its default export.
+    bound: HashMap<String, (usize, bool)>,
 }
 
 impl Finder {
+    fn push(&mut self, spec: impl ToString, at: u32) {
+        self.found.push(Found { spec: spec.to_string(), at, names: BTreeSet::new() });
+    }
     fn literal(&mut self, e: &Expression) {
         if let Expression::StringLiteral(s) = e {
-            self.found.push((s.value.to_string(), s.span.start));
+            self.push(s.value, s.span.start);
+        }
+    }
+    fn name(&mut self, n: impl ToString) {
+        if let Some(f) = self.found.last_mut() {
+            f.names.insert(n.to_string());
+        }
+    }
+    fn bind(&mut self, local: &str, default: bool) {
+        if let Some(i) = self.found.len().checked_sub(1) {
+            self.bound.insert(local.into(), (i, default));
+        }
+    }
+    /// `local.property`
+    fn member(&mut self, local: &str, property: &str) {
+        if let Some((i, default)) = self.bound.get(local) {
+            self.found[*i].names.insert(if *default { format!("default.{property}") } else { property.into() });
         }
     }
 }
 
 impl<'a> Visit<'a> for Finder {
     fn visit_import_declaration(&mut self, d: &ImportDeclaration<'a>) {
-        self.found.push((d.source.value.to_string(), d.span.start));
+        self.push(d.source.value, d.span.start);
+        for s in d.specifiers.iter().flatten() {
+            match s {
+                ImportDeclarationSpecifier::ImportSpecifier(s) => self.name(s.imported.name()),
+                ImportDeclarationSpecifier::ImportDefaultSpecifier(s) => {
+                    self.name("default");
+                    self.bind(&s.local.name, true);
+                }
+                ImportDeclarationSpecifier::ImportNamespaceSpecifier(s) => self.bind(&s.local.name, false),
+            }
+        }
+    }
+    fn visit_static_member_expression(&mut self, m: &StaticMemberExpression<'a>) {
+        if let Expression::Identifier(i) = &m.object {
+            self.member(&i.name, &m.property.name);
+        }
+        walk::walk_static_member_expression(self, m);
+    }
+    fn visit_jsx_member_expression(&mut self, m: &JSXMemberExpression<'a>) {
+        if let JSXMemberExpressionObject::IdentifierReference(i) = &m.object {
+            self.member(&i.name, &m.property.name);
+        }
+        walk::walk_jsx_member_expression(self, m);
+    }
+    fn visit_ts_qualified_name(&mut self, n: &TSQualifiedName<'a>) {
+        if let TSTypeName::IdentifierReference(i) = &n.left {
+            self.member(&i.name, &n.right.name);
+        }
+        walk::walk_ts_qualified_name(self, n);
+    }
+    fn visit_variable_declarator(&mut self, d: &VariableDeclarator<'a>) {
+        let before = self.found.len();
+        walk::walk_variable_declarator(self, d);
+        // `const x = require("a")`, `const { x } = await import("a")`
+        let init = match &d.init {
+            Some(Expression::AwaitExpression(a)) => Some(&a.argument),
+            i => i.as_ref(),
+        };
+        let whole = match init {
+            Some(Expression::CallExpression(c)) => matches!(&c.callee, Expression::Identifier(i) if i.name == "require"),
+            Some(Expression::ImportExpression(_)) => true,
+            _ => false,
+        };
+        if whole && self.found.len() == before + 1 {
+            match &d.id.kind {
+                BindingPatternKind::BindingIdentifier(i) => self.bind(&i.name, false),
+                BindingPatternKind::ObjectPattern(o) => o.properties.iter().filter_map(|p| p.key.static_name()).for_each(|n| self.name(n)),
+                _ => {}
+            }
+        }
     }
     fn visit_export_all_declaration(&mut self, d: &ExportAllDeclaration<'a>) {
-        self.found.push((d.source.value.to_string(), d.span.start));
+        self.push(d.source.value, d.span.start);
     }
     fn visit_export_named_declaration(&mut self, d: &ExportNamedDeclaration<'a>) {
         if let Some(s) = &d.source {
-            self.found.push((s.value.to_string(), d.span.start));
+            self.push(s.value, d.span.start);
+            d.specifiers.iter().for_each(|s| self.name(s.local.name()));
         }
         walk::walk_export_named_declaration(self, d);
     }
@@ -129,10 +216,10 @@ impl<'a> Visit<'a> for Finder {
         walk::walk_import_expression(self, e);
     }
     fn visit_ts_external_module_reference(&mut self, r: &TSExternalModuleReference<'a>) {
-        self.found.push((r.expression.value.to_string(), r.span.start));
+        self.push(r.expression.value, r.span.start);
     }
     fn visit_ts_import_type(&mut self, t: &TSImportType<'a>) {
-        self.found.push((t.source.value.to_string(), t.span.start));
+        self.push(t.source.value, t.span.start);
         walk::walk_ts_import_type(self, t);
     }
     fn visit_call_expression(&mut self, c: &CallExpression<'a>) {
@@ -206,6 +293,18 @@ mod tests {
         assert_eq!(found("x.jsx", "const x = <p>don't import 'no'</p>\nimport y from 'y'"), ["y:2"]);
         assert_eq!(found("x.vue", "<template>\n<p/></template>\n<script setup lang=\"ts\">\nimport { a } from 'a'\n</script>"), ["a:4"]);
         assert_eq!(found("x.astro", "---\nimport a from 'a'\n---\n<p>it's</p><script>import 'b'</script>"), ["a:2", "b:4"]);
+    }
+
+    #[test]
+    fn finds_the_names_that_are_used() {
+        let names = |file: &str, text: &str| {
+            let all = read(Path::new(file), text).unwrap();
+            all.into_iter().map(|i| format!("{} {}", i.entry, i.names.into_iter().collect::<Vec<_>>().join(" "))).collect::<Vec<_>>()
+        };
+        assert_eq!(names("x.js", "import a, { b as c } from 'p/q.js'\na.d()\nexport { e as f } from 'p'"), ["./q.js b default default.d", ". e"]);
+        assert_eq!(names("x.jsx", "import * as a from 'p'\nx = <a.Root>{a.b}</a.Root>"), [". Root b"]);
+        assert_eq!(names("x.js", "const a = require('p'), { b, c: d } = require('p')\na.e()\nconst { f } = await import('p')"), [". e", ". b c", ". f"]);
+        assert_eq!(names("x.ts", "import * as a from 'p'\nlet x: a.T"), [". T"]);
     }
 
     #[test]

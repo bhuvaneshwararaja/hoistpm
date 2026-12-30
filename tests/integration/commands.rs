@@ -264,3 +264,133 @@ fn check_finds_unmet_and_mixed_peers() {
     std::fs::remove_file(s.path("package-lock.json")).unwrap();
     s.run("check").fails("Nothing to check");
 }
+
+#[test]
+fn compare_shows_what_a_clean_install_changes() {
+    let s = graph();
+    s.run("install").ok();
+    s.write("index.js", "import 'a'");
+    assert!(s.run("compare hoistpm").ok().out.contains("Your code would get the same packages."));
+
+    // Something that only this node_modules has, and a version that is not the locked one.
+    s.write("node_modules/stray/package.json", r#"{"name": "stray", "version": "1.0.0"}"#);
+    s.write("src/x.js", "\nrequire('stray')");
+    s.write("node_modules/b/package.json", r#"{"name": "b", "version": "1.0.0"}"#);
+    let before = s.read("package-lock.json");
+    let r = s.run("compare hoistpm --json");
+    let t = r.json()["tools"]["hoistpm"].clone();
+    assert_eq!((r.code, &t["brokenImports"], &t["versions"]), (1, &json!(["stray  imported in src/x.js:2"]), &json!(["b  1.0.0 -> 1.0.5"])));
+    assert!(s.read("package-lock.json") == before && s.exists("node_modules/stray"));
+
+    s.run("compare").fails("Usage");
+    s.run("compare cargo").fails("unknown package manager");
+    s.package(json!({"name": "proj", "version": "1.0.0", "dependencies": {"nowhere": "1"}}));
+    s.run("compare hoistpm").fails("hoistpm could not install a copy of this project");
+}
+
+#[test]
+fn bench_measures_copies() {
+    let s = graph();
+    s.write("node_modules/keep/file", "");
+    let v = s.run("bench hoistpm --runs=1 --json").ok().json();
+    let t = &v["tools"]["hoistpm"];
+    // Two packages with two files each, and the record of the installation.
+    assert_eq!(t["files"], json!(5));
+    for k in ["first", "again", "nothing"] {
+        assert!(t[k]["seconds"].as_f64().unwrap() > 0.0);
+        assert_eq!(t[k]["memoryMB"].is_number(), cfg!(unix));
+    }
+    assert!(s.exists("node_modules/keep/file") && !s.exists("package-lock.json"));
+}
+
+#[test]
+fn disk_reports_and_deletes_nothing() {
+    let s = graph();
+    let big = "x".repeat(5000);
+    for p in ["one", "two", "two/packages/three"] {
+        s.write(&format!("{p}/node_modules/@s/big/package.json"), r#"{"name": "@s/big", "version": "1.0.0"}"#);
+        s.write(&format!("{p}/node_modules/@s/big/data"), &big);
+    }
+    let v = s.run("disk . --json").ok().json();
+    let size = 5000 + 38;
+    assert_eq!((&v["bytes"], &v["repeatedBytes"], v["projects"].as_array().unwrap().len()), (&json!(3 * size), &json!(2 * size), 3));
+    assert_eq!((&v["projects"][0]["files"], &v["projects"][0]["packages"]), (&json!(2), &json!(1)));
+    assert!(s.run("disk two").ok().out.contains("in 2 projects") && s.exists("one/node_modules/@s/big/data"));
+    s.run("disk nowhere").fails("does not exist");
+}
+
+#[test]
+fn predict_finds_what_fails_elsewhere() {
+    let s = Sandbox::new();
+    let build = |os: &str, cpu: &str| json!({"os": [os], "cpu": [cpu]});
+    s.registry
+        .add("fast@1.0.0", json!({"optionalDependencies": {"fast-linux": "1.0.0", "fast-mac": "1.0.0"}, "engines": {"node": ">=20.5"}}))
+        .add("fast-linux@1.0.0", build("linux", "x64"))
+        .add("fast-mac@1.0.0", build("darwin", "arm64"))
+        .add("mac-only@1.0.0", json!({"os": ["darwin"]}));
+    s.package(json!({"name": "proj", "version": "1.0.0", "dependencies": {"fast": "1.0.0"}}));
+    s.run("predict").fails("no package-lock.json");
+    s.run("install --package-lock-only").ok();
+    let none: Vec<String> = vec![];
+    let on = |v: &serde_json::Value, name: &str, what: &str| -> Vec<String> {
+        let t = v["targets"].as_array().unwrap().iter().find(|t| t["name"] == name).unwrap_or_else(|| panic!("{name} in {v}"));
+        serde_json::from_value(t[what].clone()).unwrap()
+    };
+
+    let v = s.run("predict --node-version=20 --json").ok().json();
+    assert_eq!((on(&v, "linux-x64-musl", "warnings"), on(&v, "darwin-arm64", "warnings")), (none.clone(), none.clone()));
+    assert_eq!(on(&v, "win32-x64", "warnings"), ["fast@1.0.0 has no build for this system, and may fail when it is used"]);
+    let v = s.run("predict --node-version=20.4,22 --os=linux --cpu=x64 --json").ok().json();
+    assert_eq!(on(&v, "linux-x64-glibc", "warnings"), ["fast@1.0.0 wants Node.js >=20.5, not 20.4"]);
+    assert_eq!(s.run("predict --node-version=18 --engine-strict").code, 1);
+    s.run("predict --node-version=lts").fails("not a Node.js version");
+
+    // What npm writes when it only looks at the installed packages.
+    let mut l = s.json("package-lock.json");
+    l["packages"].as_object_mut().unwrap().remove("node_modules/fast-linux");
+    s.write("package-lock.json", &l.to_string());
+    let r = s.run("predict --node-version=22 --json");
+    assert_eq!((r.code, on(&r.json(), "darwin-arm64", "failures")), (1, none.clone()));
+    assert_eq!(on(&r.json(), "linux-x64-glibc", "failures"), ["fast@1.0.0 needs fast-linux here, but the lockfile does not contain it"]);
+
+    s.package(json!({"name": "proj", "version": "1.0.0", "dependencies": {"mac-only": "1.0.0"}}));
+    s.run("install --package-lock-only --force").ok();
+    let v = s.run("predict --node-version=22 --json").json();
+    assert_eq!((on(&v, "darwin-arm64", "failures"), on(&v, "win32-x64", "failures").len()), (none, 1));
+
+    s.package(json!({"name": "proj", "version": "1.0.0", "dependencies": {"mac-only": "2"}}));
+    let r = s.run("predict --node-version=22 --os=darwin --cpu=arm64");
+    assert!(r.code == 1 && r.out.contains("do not match"), "{}", r.out);
+}
+
+#[test]
+fn predict_asks_the_registry_for_locked_versions() {
+    let s = graph();
+    s.run("install --package-lock-only").ok();
+    s.run("predict --published").ok();
+    let text = s.read("package-lock.json").replace("1.0.5", "1.0.4");
+    s.write("package-lock.json", &text);
+    let r = s.run("predict --published");
+    assert!(r.code == 1 && r.out.contains("b@1.0.4 is no longer in the registry"), "{}", r.out);
+}
+
+#[test]
+fn impact_finds_removed_exports() {
+    let s = Sandbox::new();
+    s.registry
+        .add_files("lib@1.0.0", json!({"main": "i.js"}), &[("i.js", "exports.a = 1; exports.b = 2; exports.c = 3"), ("sub.js", "exports.x = 1")])
+        .add_files("lib@2.0.0", json!({"exports": {".": "./i.mjs"}}), &[("i.mjs", "export const a = 1, d = 2")])
+        .add_files("lib@3.0.0", json!({"main": "i.js"}), &[("i.js", "module.exports = make()")]);
+    s.package(json!({"name": "proj", "version": "1.0.0", "dependencies": {"lib": "1.0.0"}}));
+    s.run("install").ok();
+    assert!(s.run("impact lib").ok().out.contains("Your own files do not import it."));
+    s.write("src/x.js", "import { a, b } from 'lib'\nimport 'lib/sub'\n");
+    s.write("src/y.js", "const lib = require('lib')\nlib.b()\n");
+    let v = s.run("impact lib@2 --json").ok().json();
+    assert_eq!(v["uses"][0], json!({"file": "src/x.js", "line": 1, "entry": ".", "names": ["a", "b"]}));
+    assert_eq!(v["removed"], json!([{"name": "b", "uses": ["src/x.js:1", "src/y.js:1"]}, {"name": "lib/sub (the whole entry point)", "uses": ["src/x.js:2"]}]));
+    let r = s.run("impact lib@3").ok();
+    assert!(r.out.contains("Could not tell whether 3.0.0 still has: a, b"), "{}", r.out);
+    // Nothing of the project was changed.
+    assert_eq!(s.version("lib"), "1.0.0");
+}

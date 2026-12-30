@@ -67,10 +67,23 @@ Changing to 19.3.1 (breaking by semver):
 
   rejects the root project (prod react@"^18.3.1")
   rejects react-dom@18.3.1 (peer react@"^18.3.1")
+
+Imported in 1 of your files:
+  src/app.jsx:1  createFactory, useState
+
+You use 1 export that 19.3.1 no longer has:
+  createFactory  in src/app.jsx:1
 ```
 
-`hoistpm check` finds imports that are missing from `package.json`, unmet peer
-dependencies, and libraries that get a different React than your app.
+There is more:
+
+- `hoistpm check` finds imports that are missing from `package.json`, unmet peer
+  dependencies, and libraries that get a different React than your app.
+- `hoistpm predict` finds out whether your lockfile installs on Linux, Alpine,
+  macOS and Windows, without leaving your computer.
+- `hoistpm compare pnpm` shows what would break if you moved to pnpm, npm or Bun.
+- `hoistpm bench` times the package managers you have on your own project.
+- `hoistpm disk` shows what `node_modules` folders and caches take up.
 
 ## Commands
 
@@ -78,7 +91,8 @@ dependencies, and libraries that get a different React than your app.
 |---|---|
 | Dependencies | `install`, `ci`, `uninstall`, `update`, `dedupe`, `prune`, `rebuild` |
 | Running code | `run`, `test`, `start`, `stop`, `restart`, `exec`, `init` |
-| Understanding a project | `ls`, `why`, `check`, `impact`, `graph`, `outdated`, `view`, `workspaces`, `fund` |
+| Understanding a project | `ls`, `why`, `check`, `impact`, `predict`, `graph`, `outdated`, `view`, `workspaces`, `fund` |
+| Comparing and measuring | `compare`, `bench`, `disk` |
 | Security | `audit`, `audit fix`, `licenses`, `sbom`, `policy`, `approve-scripts` |
 | Publishing | `version`, `pack`, `publish`, `dist-tag`, `login`, `logout`, `whoami` |
 | Maintenance | `cache`, `config`, `ping`, `root`, `prefix` |

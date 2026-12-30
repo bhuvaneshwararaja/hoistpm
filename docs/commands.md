@@ -177,10 +177,22 @@ Changing to 19.3.1 (breaking by semver):
 
   rejects the root project (prod react@"^18.3.1")
   rejects react-dom@18.3.1 (peer react@"^18.3.1")
+
+Imported in 1 of your files:
+  src/app.jsx:1  createFactory, useState
+
+You use 1 export that 19.3.1 no longer has:
+  createFactory  in src/app.jsx:1
 ```
 
-Shows what depends on a package before you change it. With a version, it also
-shows which dependents accept it and how its own dependencies differ.
+Shows what depends on a package before you change it, and where your own files
+import it. With a version, it also shows which dependents accept it, how its own
+dependencies differ, and which exports you use that it no longer has. For that it
+downloads the version into the cache and reads its files, without running them.
+
+Some packages build their exports while they run, or pass on those of another
+package. Then it says that it could not tell. It compares names only: a function
+that still exists may behave differently, so read the release notes too.
 
 ### hoistpm check
 
@@ -221,6 +233,98 @@ Git ignores and folders with a named `package.json` that are not workspaces.
 Imports that are not in `node_modules`, such as aliases of a bundler, are not
 reported, and neither is a `require` inside `try`. For unused dependencies and
 exports, use a tool such as [Knip](https://knip.dev).
+
+### hoistpm predict
+
+```text
+$ hoistpm predict --node-version=20,24
+Checked 311 locked packages for linux-x64-glibc, linux-arm64-glibc, linux-x64-musl, darwin-arm64, win32-x64 and Node.js 20, 24.
+
+Every system
+  warns  camera-kit@3.1.0 wants Node.js >=22, not 20
+
+linux-x64-glibc
+  fails  bundler@4.2.0 needs @bundler/linux-x64-gnu here, but the lockfile does not contain it
+```
+
+Finds out from the lockfile whether an install would fail elsewhere, for example
+in CI or a container. It exits with 1 if something fails. It reports:
+
+- packages that do not support a system and are not optional
+- builds for other systems that are
+  [missing from the lockfile](https://github.com/npm/cli/issues/4828), a known npm
+  problem that shows as "Cannot find module" on the other system
+- packages that have builds for some systems, but none for this one
+- packages that want another Node.js version, as a warning like in an install, or
+  as a failure with `--engine-strict`
+- a lockfile that does not match `package.json`, which makes `ci` fail
+
+| Option | Effect |
+|---|---|
+| `--os`, `--cpu`, `--libc` | Check this system instead of the five usual ones |
+| `--node-version=20,22.1` | Node.js versions to check. `20` means the newest 20 release. The default is the one you use |
+| `--published` | Also ask the registry whether every locked version still exists, unchanged |
+
+It cannot foresee what install scripts do, such as compiling C++ code.
+
+### hoistpm compare
+
+```text
+$ hoistpm compare pnpm
+Installed now: 437 packages.
+
+pnpm 11.22.0: 423 packages
+  Imports that would stop working (1)
+    debug  imported in src/server.js:3
+  Your dependencies with another version (1)
+    typescript  5.5.4 -> 5.9.3
+```
+
+Shows what your project would get from `npm`, `pnpm`, `bun`, or a new install with
+`hoistpm`. Name one or more; they must be installed. It copies `package.json`
+files, lockfiles and `.npmrc` to a temporary folder, installs there without
+running scripts, and compares the result with your `node_modules`. Your project
+stays as it is.
+
+It exits with 1 if imports or required dependencies would be missing. Other
+versions and packages that no longer share a peer dependency are only shown.
+pnpm and Bun convert the lockfile, so versions are mostly the same.
+
+### hoistpm bench
+
+```sh
+hoistpm bench                         # every package manager you have
+hoistpm bench hoistpm pnpm --runs=5
+```
+
+Measures hoistpm, npm, pnpm and Bun on copies of your project: a first install
+without cache and lockfile, a second one with both, and one with nothing to do.
+It shows the median of three runs, processor time, memory, and the size of
+`node_modules`. Processor time and memory are not available on Windows.
+
+Install scripts do not run, and your caches are not touched. Every run downloads
+all packages once per package manager.
+
+### hoistpm disk
+
+```text
+$ hoistpm disk ~/code
+node_modules below /home/me/code: 2.1 GB in 3 projects
+    1.2 GB  shop  (changed today)
+    610 MB  old-site  (unchanged for 412 days)
+    290 MB  blog  (unchanged for 12 days)
+
+Repeated copies of the same package version: 480 MB
+In projects unchanged for 90 days or more: 610 MB
+
+Caches
+    1.4 GB  hoistpm  /home/me/.cache/hoistpm
+    3.0 GB  npm  /home/me/.npm
+```
+
+Shows what `node_modules` folders below a folder take up, the current one by
+default, and the caches of hoistpm, npm, pnpm, Yarn and Bun. `--all` lists every
+project. It never deletes anything.
 
 ### hoistpm graph
 

@@ -23,7 +23,7 @@ jobs:
   build:
     runs-on: macos-latest
     env:
-      HOISTPM_VERSION: 0.1.0
+      HOISTPM_VERSION: 0.2.0
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -64,6 +64,8 @@ Each of these exits with 1 when it finds something:
 hoistpm policy                        # blocked packages, licenses, registries
 hoistpm audit --audit-level=high      # known vulnerabilities
 hoistpm licenses                      # licenses the policy does not allow
+hoistpm check                         # undeclared imports, unmet dependencies
+hoistpm predict                       # systems the lockfile does not install on
 ```
 
 The policy is enforced during `hoistpm ci` too. The separate command is useful for a

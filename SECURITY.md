@@ -1,14 +1,14 @@
 # Security policy
 
-This page is about vulnerabilities **in rnpm**. To protect a project that uses
-rnpm, see [Security](docs/security.md) in the documentation.
+This page is about vulnerabilities **in hoistpm**. To protect a project that uses
+hoistpm, see [Security](docs/security.md) in the documentation.
 
 ## Report a vulnerability
 
 Please do not open a public issue. On GitHub, go to the repository's **Security**
 tab and choose **Report a vulnerability**. Only the maintainers can read it.
 
-Include the version (`rnpm --version`), your system, what an attacker can do, and
+Include the version (`hoistpm --version`), your system, what an attacker can do, and
 the steps or files that show it. Remove real tokens.
 
 You will get an answer there, and credit in the release notes if you want it.
@@ -16,7 +16,7 @@ Please give us time to publish a fix before you share details.
 
 ## What counts
 
-rnpm treats packages, lockfiles, archives and registry responses as untrusted.
+hoistpm treats packages, lockfiles, archives and registry responses as untrusted.
 These are vulnerabilities, for example:
 
 - A package or lockfile writes or deletes files outside the project and the store.

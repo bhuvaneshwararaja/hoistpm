@@ -1,5 +1,5 @@
 // Compare installers. Start mirror.mjs first.
-// usage: node run.mjs [--runs=3] [--tools=rnpm,npm,pnpm,bun] [--scenarios=...] project...
+// usage: node run.mjs [--runs=3] [--tools=hoistpm,npm,pnpm,bun] [--scenarios=...] project...
 import { spawnSync } from 'node:child_process'
 import { appendFileSync, cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -10,11 +10,11 @@ const projects = process.argv.slice(2).filter(a => !a.startsWith('--'))
 const work = resolve(process.env.WORK ?? 'bench-work')
 const registry = process.env.REGISTRY ?? 'http://localhost:4873/'
 const runs = +(opt.runs ?? 3)
-const bin = { rnpm: process.env.RNPM ?? join(here, '../target/release/rnpm'), npm: 'npm', pnpm: process.env.PNPM ?? 'pnpm', bun: process.env.BUN ?? 'bun' }
+const bin = { hoistpm: process.env.HOISTPM ?? join(here, '../target/release/hoistpm'), npm: 'npm', pnpm: process.env.PNPM ?? 'pnpm', bun: process.env.BUN ?? 'bun' }
 const cache = t => join(work, 'cache', t)
 const common = ['--ignore-scripts']
 const args = {
-  rnpm: ['install', ...common, '--no-audit', '--no-fund'],
+  hoistpm: ['install', ...common, '--no-audit', '--no-fund'],
   npm: ['install', ...common, '--no-audit', '--no-fund'],
   pnpm: ['install', ...common, '--no-frozen-lockfile', `--store-dir=${cache('pnpm')}/store`, '--config.strict-peer-dependencies=false', '--config.minimum-release-age=0'],
   bun: ['install', ...common],
@@ -22,10 +22,10 @@ const args = {
 // cache, lockfile and node_modules present before the measured run
 const scenarios = { cold: [0, 0, 0], 'cold+lock': [0, 1, 0], 'warm+lock': [1, 1, 0], 'no-op': [1, 1, 1] }
 const pick = (opt.scenarios ?? Object.keys(scenarios).join()).split(',')
-const tools = (opt.tools ?? 'rnpm,npm,pnpm,bun').split(',')
+const tools = (opt.tools ?? 'hoistpm,npm,pnpm,bun').split(',')
 mkdirSync(work, { recursive: true })
 writeFileSync(join(work, 'npmrc'), `registry=${registry}\n`)
-const env = { ...process.env, NPM_CONFIG_USERCONFIG: join(work, 'npmrc'), npm_config_registry: registry, npm_config_cache: cache('npm'), RNPM_CACHE: cache('rnpm'), BUN_INSTALL_CACHE_DIR: cache('bun'), XDG_CACHE_HOME: cache('pnpm') + '/xdg', CI: '' }
+const env = { ...process.env, NPM_CONFIG_USERCONFIG: join(work, 'npmrc'), npm_config_registry: registry, npm_config_cache: cache('npm'), HOISTPM_CACHE: cache('hoistpm'), BUN_INSTALL_CACHE_DIR: cache('bun'), XDG_CACHE_HOME: cache('pnpm') + '/xdg', CI: '' }
 delete env.CI
 const mac = process.platform === 'darwin'
 function measure(tool, cwd) {

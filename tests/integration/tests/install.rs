@@ -1,4 +1,4 @@
-use rnpm_integration::Sandbox;
+use hoistpm_integration::Sandbox;
 use serde_json::json;
 
 fn basic() -> Sandbox {
@@ -160,8 +160,9 @@ fn git_dependencies() {
     git("commit -qm one");
     git("tag v3.0.0");
     let sha = git("rev-parse HEAD");
-    let repo = s.path("../repo").canonicalize().unwrap();
-    s.run(&format!("install git+file://{}#semver:^3", repo.display())).ok();
+    // file:///private/tmp/... or file:///C:/Users/...
+    let repo = s.path("../repo").canonicalize().unwrap().display().to_string().replace(r"\\?\", "").replace('\\', "/");
+    s.run(&format!("install git+file:///{}#semver:^3", repo.trim_start_matches('/'))).ok();
     assert!(s.version("from-git") == "3.0.0" && !s.exists("node_modules/from-git/secret.txt"));
     let r = s.json("package-lock.json")["packages"]["node_modules/from-git"]["resolved"].as_str().unwrap().to_string();
     assert!(r.starts_with("git+file://") && r.ends_with(&sha), "{r}");

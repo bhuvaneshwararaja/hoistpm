@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Install npm's lockfiles with `npm ci` and `rnpm ci`, scripts included, and
+# Install npm's lockfiles with `npm ci` and `hoistpm ci`, scripts included, and
 # compare every file, mode and symlink of node_modules.
 # usage: files.sh [project...]    environment as for run.sh, which must have run in $WORK
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
-rnpm=${RNPM:-$here/../../target/release/rnpm}
+hoistpm=${HOISTPM:-$here/../../target/release/hoistpm}
 export PATH="${NPM_BIN:-$(dirname "$(command -v node)")}:$PATH"
-export NPM_CONFIG_USERCONFIG="$WORK/npmrc" npm_config_cache="$WORK/npm-cache" RNPM_CACHE="$WORK/rnpm-cache"
+export NPM_CONFIG_USERCONFIG="$WORK/npmrc" npm_config_cache="$WORK/npm-cache" HOISTPM_CACHE="$WORK/hoistpm-cache"
 one() {
   p=$1
-  for t in npm rnpm; do
+  for t in npm hoistpm; do
     d=$WORK/files-$t/$p; rm -rf "$d"; mkdir -p "$WORK/files-$t"; cp -R "$WORK/npm/$p" "$d"
-    tool=npm; [ $t = rnpm ] && tool=$rnpm
+    tool=npm; [ $t = hoistpm ] && tool=$hoistpm
     (cd "$d" && "$tool" ci --no-audit --no-fund >"$d.log" 2>&1) || { echo "FAIL $p: $t ci"; tail -5 "$d.log"; return 1; }
     python3 -I - "$d" > "$d.list" <<'P'
 import hashlib, os, sys
@@ -26,8 +26,8 @@ for d, ds, fs in os.walk(root):
         print(r, x, hashlib.sha1(open(p, 'rb').read()).hexdigest())
 P
   done
-  if cmp -s "$WORK/files-npm/$p.list" "$WORK/files-rnpm/$p.list"; then echo "ok   $p: $(wc -l < "$WORK/files-npm/$p.list" | tr -d ' ') files identical"
-  else echo "FAIL $p: $(diff "$WORK/files-npm/$p.list" "$WORK/files-rnpm/$p.list" | grep -c '^[<>]') differences"; diff "$WORK/files-npm/$p.list" "$WORK/files-rnpm/$p.list" | grep '^[<>]' | cut -c1-170 | head -8; return 1; fi
+  if cmp -s "$WORK/files-npm/$p.list" "$WORK/files-hoistpm/$p.list"; then echo "ok   $p: $(wc -l < "$WORK/files-npm/$p.list" | tr -d ' ') files identical"
+  else echo "FAIL $p: $(diff "$WORK/files-npm/$p.list" "$WORK/files-hoistpm/$p.list" | grep -c '^[<>]') differences"; diff "$WORK/files-npm/$p.list" "$WORK/files-hoistpm/$p.list" | grep '^[<>]' | cut -c1-170 | head -8; return 1; fi
 }
 fail=0; pids=()
 for p in "$@"; do one "$p" & pids+=($!); done

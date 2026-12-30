@@ -10,22 +10,22 @@ Errors start with a code, usually the same one npm uses. With `--json` it is in
 | `ERESOLVE` | Two packages need incompatible versions of a peer dependency | Update one of them; the message names both. `--legacy-peer-deps` ignores the conflict |
 | `ETARGET` | No published version matches | Check the version. With `--before`, `--min-release-age` or a release-age policy, it may be too new |
 | `E404` | The registry does not have the package | Check the name, and for a private package the scope's registry |
-| `E401`, `ENEEDAUTH` | Missing or rejected credentials | `rnpm login`, or set a token in [`.npmrc`](configuration.md#private-registries) |
+| `E401`, `ENEEDAUTH` | Missing or rejected credentials | `hoistpm login`, or set a token in [`.npmrc`](configuration.md#private-registries) |
 | `E403` | The registry refused | You may lack permission, or the version is already published |
 | `EOTP` | A one-time password is needed | Repeat with `--otp=<code>` |
 | `EINTEGRITY` | A download does not match the hash in the lockfile | See [below](#eintegrity) |
 | `EPOLICY` | A package violates the [policy](security.md#policies) | The message names the rule |
 | `ENOTCACHED` | Something is missing from the store while `--offline` is on | Install once with a connection |
-| `ENETWORK`, `ETIMEDOUT` | The registry cannot be reached | `rnpm ping`; check [proxy settings](configuration.md#proxies-and-certificates) |
-| `EUSAGE` | Wrong arguments, or `rnpm ci` without a usable lockfile | For `ci`, run `rnpm install` and commit the lockfile |
-| `ELOCKCONFLICT` | Merge conflict markers in the lockfile | Take either side, then run `rnpm install` |
-| `ELOCKVERSION` | The lockfile is too old or too new for this command | `rnpm install` upgrades version 1 |
+| `ENETWORK`, `ETIMEDOUT` | The registry cannot be reached | `hoistpm ping`; check [proxy settings](configuration.md#proxies-and-certificates) |
+| `EUSAGE` | Wrong arguments, or `hoistpm ci` without a usable lockfile | For `ci`, run `hoistpm install` and commit the lockfile |
+| `ELOCKCONFLICT` | Merge conflict markers in the lockfile | Take either side, then run `hoistpm install` |
+| `ELOCKVERSION` | The lockfile is too old or too new for this command | `hoistpm install` upgrades version 1 |
 | `ELIFECYCLE` | A script failed | Its output is above the error |
-| `ENOSCRIPT` | No such script in `package.json` | `rnpm run` lists them |
+| `ENOSCRIPT` | No such script in `package.json` | `hoistpm run` lists them |
 | `EBADENGINE`, `EBADPLATFORM` | The package does not support your Node.js version or system | Use another version of the package or of Node.js |
 | `EOVERRIDE` | An override contradicts a direct dependency | Make both the same, or use `$name` in the override |
-| `ENOWORKSPACE` | `-w` names no workspace | `rnpm workspaces` lists them |
-| `EGIT` | A `git` command failed | For `rnpm version`, commit your changes first |
+| `ENOWORKSPACE` | `-w` names no workspace | `hoistpm workspaces` lists them |
+| `EGIT` | A `git` command failed | For `hoistpm version`, commit your changes first |
 | `EEXIST` | A global command would overwrite a file that is not from npm | Remove the file, or use `--force` |
 
 ## EINTEGRITY
@@ -42,14 +42,14 @@ Its install script may not have run. Check that `ignore-scripts` is off, and lis
 scripts that are waiting for approval:
 
 ```sh
-rnpm approve-scripts
-rnpm approve-scripts <package>
-rnpm rebuild <package>
+hoistpm approve-scripts
+hoistpm approve-scripts <package>
+hoistpm rebuild <package>
 ```
 
-## "waiting for another rnpm process"
+## "waiting for another hoistpm process"
 
-Only one rnpm process can change a project at a time. The second one continues
+Only one hoistpm process can change a project at a time. The second one continues
 when the first is done. The lock disappears with its process, even after a crash,
 so there is no lock file to clean up.
 
@@ -63,7 +63,7 @@ lockfiles, after removing anything private.
 ## Find out more
 
 ```sh
-rnpm install --timing                      # where the time goes
-rnpm install --loglevel verbose            # requests and decisions
-RNPM_LOG=rnpm_resolver=debug rnpm install  # one component
+hoistpm install --timing                      # where the time goes
+hoistpm install --loglevel verbose            # requests and decisions
+HOISTPM_LOG=hoistpm_resolver=debug hoistpm install  # one component
 ```

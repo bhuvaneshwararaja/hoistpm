@@ -38,7 +38,7 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: rnpm --version, node --version, and your operating system
-      placeholder: rnpm 0.1.0, Node.js 24.15.0, macOS 26 on Apple silicon
+      description: hoistpm --version, node --version, and your operating system
+      placeholder: hoistpm 0.1.0, Node.js 24.15.0, macOS 26 on Apple silicon
     validations:
       required: true

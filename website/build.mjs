@@ -13,7 +13,7 @@ const site = JSON.parse(readFileSync(join(here, 'site.json'), 'utf8'))
 const repo = site.repository.replace(/\/$/, '')
 
 const groups = [
-  ['Use rnpm', ['docs/getting-started.md', 'docs/commands.md', 'docs/configuration.md', 'docs/ci.md', 'docs/troubleshooting.md']],
+  ['Use hoistpm', ['docs/getting-started.md', 'docs/commands.md', 'docs/configuration.md', 'docs/ci.md', 'docs/troubleshooting.md']],
   ['Trust it', ['docs/security.md', 'docs/compatibility.md', 'docs/benchmarks.md']],
   ['Improve it', ['docs/architecture.md', 'CONTRIBUTING.md', 'CHANGELOG.md', 'CODE_OF_CONDUCT.md', 'SECURITY.md']],
 ]
@@ -112,7 +112,7 @@ const head = (title, text, url) => `<!doctype html>
 <body${url === 'index.html' ? ' class="home"' : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <header>
-<a class="brand" href="index.html"><img src="icon.svg" alt="" width="30" height="30">rnpm</a>
+<a class="brand" href="index.html"><img src="icon.svg" alt="" width="30" height="30">hoistpm</a>
 <nav aria-label="Main">
 ${[['getting-started.html', 'Docs'], ['commands.html', 'Commands'], ['security.html', 'Security'], ['benchmarks.html', 'Benchmarks'], ...(repo ? [[repo, 'GitHub']] : [])].map(([u, t]) => `<a href="${esc(u)}"${u === url ? ' aria-current="page"' : ''}>${t}</a>`).join('\n')}
 </nav>
@@ -121,7 +121,7 @@ ${[['getting-started.html', 'Docs'], ['commands.html', 'Commands'], ['security.h
 `
 const foot = `<footer>
 <div class="cols">
-<div><a class="brand" href="index.html"><img src="icon.svg" alt="" width="30" height="30">rnpm</a><p>A fast package manager for the npm ecosystem, written in Rust. Available under the MIT license.</p></div>
+<div><a class="brand" href="index.html"><img src="icon.svg" alt="" width="30" height="30">hoistpm</a><p>A fast package manager for the npm ecosystem, written in Rust. Available under the MIT license.</p></div>
 %NAV%
 </div>
 <p class="legal">Not affiliated with or endorsed by npm, Inc. or the Rust Foundation. The fonts, Zilla Slab and Fira, are used under the <a href="fonts/LICENSE.txt">SIL Open Font License</a>.</p>
@@ -149,7 +149,7 @@ for (const [i, p] of pages.entries()) {
   const toc = p.heads.filter(h => h.depth > 1 && h.depth <= (p.url === 'commands.html' ? 3 : depth))
   const near = [[pages[i - 1], 'Previous'], [pages[i + 1], 'Next']]
   const text = (p.sections[0].x[0] ?? p.title).replace(/\s+/g, ' ').slice(0, 200)
-  write(p.url, `${head(`${label(p.file)} · rnpm`, text, p.url)}<div class="docs">
+  write(p.url, `${head(`${label(p.file)} · hoistpm`, text, p.url)}<div class="docs">
 <details class="menu"><summary>${esc(label(p.file))}</summary><nav aria-label="All pages">${side}</nav></details>
 <nav class="side" aria-label="Documentation">${side}</nav>
 <main id="main"><article>${p.html}</article>
@@ -161,9 +161,9 @@ ${footer}`)
 }
 
 const benchmarks = readFileSync(join(root, 'docs/benchmarks.md'), 'utf8')
-write('index.html', head('rnpm: a fast, npm-compatible package manager', 'rnpm installs npm packages with the same result as npm, in a fraction of the time. Written in Rust.', 'index.html') + home({ benchmarks, highlight, repo }) + footer)
-write('404.html', head('Page not found · rnpm', 'This page does not exist.', '404.html') + `<main id="main" class="lost"><h1>This page is not in the registry</h1><p>The address may have changed. Search the docs above, or start from the <a href="index.html">home page</a>.</p></main>` + footer)
-write('search.js', `window.RNPM_SEARCH = ${JSON.stringify(pages.flatMap(p => p.sections.map(s => ({ u: p.url + (s.id && `#${s.id}`), t: label(p.file), h: s.h, x: s.x.join(' ').replace(/\s+/g, ' ').slice(0, 900) }))))}\n`)
+write('index.html', head('hoistpm: a fast, npm-compatible package manager', 'hoistpm installs npm packages with the same result as npm, in a fraction of the time. Written in Rust.', 'index.html') + home({ benchmarks, highlight, repo }) + footer)
+write('404.html', head('Page not found · hoistpm', 'This page does not exist.', '404.html') + `<main id="main" class="lost"><h1>This page is not in the registry</h1><p>The address may have changed. Search the docs above, or start from the <a href="index.html">home page</a>.</p></main>` + footer)
+write('search.js', `window.HOISTPM_SEARCH = ${JSON.stringify(pages.flatMap(p => p.sections.map(s => ({ u: p.url + (s.id && `#${s.id}`), t: label(p.file), h: s.h, x: s.x.join(' ').replace(/\s+/g, ' ').slice(0, 900) }))))}\n`)
 write('.nojekyll', '')
 for (const f of ['style.css', 'app.js', 'icon.svg']) copyFileSync(join(here, 'src', f), join(out, f))
 

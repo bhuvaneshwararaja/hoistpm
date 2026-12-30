@@ -6,25 +6,27 @@ members = ["crates/*", "tests/integration"]
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
+repository = "https://github.com/bhuvaneshwararaja/hoistpm"
+homepage = "https://bhuvaneshwararaja.github.io/hoistpm/"
 rust-version = "1.89"
 
 [workspace.dependencies]
-rnpm-semver = { path = "crates/rnpm-semver" }
-rnpm-manifest = { path = "crates/rnpm-manifest" }
-rnpm-config = { path = "crates/rnpm-config" }
-rnpm-integrity = { path = "crates/rnpm-integrity" }
-rnpm-cache = { path = "crates/rnpm-cache" }
-rnpm-registry = { path = "crates/rnpm-registry" }
-rnpm-fetcher = { path = "crates/rnpm-fetcher" }
-rnpm-extractor = { path = "crates/rnpm-extractor" }
-rnpm-lockfile = { path = "crates/rnpm-lockfile" }
-rnpm-resolver = { path = "crates/rnpm-resolver" }
-rnpm-workspace = { path = "crates/rnpm-workspace" }
-rnpm-security = { path = "crates/rnpm-security" }
-rnpm-lifecycle = { path = "crates/rnpm-lifecycle" }
-rnpm-installer = { path = "crates/rnpm-installer" }
-rnpm-telemetry = { path = "crates/rnpm-telemetry" }
-rnpm-core = { path = "crates/rnpm-core" }
+hoistpm-semver = { version = "0.1.0", path = "crates/hoistpm-semver" }
+hoistpm-manifest = { version = "0.1.0", path = "crates/hoistpm-manifest" }
+hoistpm-config = { version = "0.1.0", path = "crates/hoistpm-config" }
+hoistpm-integrity = { version = "0.1.0", path = "crates/hoistpm-integrity" }
+hoistpm-cache = { version = "0.1.0", path = "crates/hoistpm-cache" }
+hoistpm-registry = { version = "0.1.0", path = "crates/hoistpm-registry" }
+hoistpm-fetcher = { version = "0.1.0", path = "crates/hoistpm-fetcher" }
+hoistpm-extractor = { version = "0.1.0", path = "crates/hoistpm-extractor" }
+hoistpm-lockfile = { version = "0.1.0", path = "crates/hoistpm-lockfile" }
+hoistpm-resolver = { version = "0.1.0", path = "crates/hoistpm-resolver" }
+hoistpm-workspace = { version = "0.1.0", path = "crates/hoistpm-workspace" }
+hoistpm-security = { version = "0.1.0", path = "crates/hoistpm-security" }
+hoistpm-lifecycle = { version = "0.1.0", path = "crates/hoistpm-lifecycle" }
+hoistpm-installer = { version = "0.1.0", path = "crates/hoistpm-installer" }
+hoistpm-telemetry = { version = "0.1.0", path = "crates/hoistpm-telemetry" }
+hoistpm-core = { version = "0.1.0", path = "crates/hoistpm-core" }
 
 anyhow = "1"
 thiserror = "2"

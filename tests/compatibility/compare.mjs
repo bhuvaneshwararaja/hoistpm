@@ -1,5 +1,5 @@
 // Compare two package-lock.json files entry by entry.
-// usage: node compare.mjs npm-lock rnpm-lock [max]
+// usage: node compare.mjs npm-lock hoistpm-lock [max]
 import { readFileSync } from 'node:fs'
 const [a, b] = process.argv.slice(2, 4).map(f => JSON.parse(readFileSync(f, 'utf8')))
 const max = +(process.argv[4] ?? 15)
@@ -11,7 +11,7 @@ const keys = [...new Set([...Object.keys(a.packages), ...Object.keys(b.packages)
 let same = 0
 for (const k of keys) {
   const [x, y] = [a.packages[k], b.packages[k]]
-  if (!x) { out.push(`+ ${k} ${y.version ?? ''} (only rnpm)`); continue }
+  if (!x) { out.push(`+ ${k} ${y.version ?? ''} (only hoistpm)`); continue }
   if (!y) { out.push(`- ${k} ${x.version ?? ''} (only npm)`); continue }
   const d = [...new Set([...Object.keys(x), ...Object.keys(y)])].filter(f => !ignore.has(f)
     && JSON.stringify(canon(x[f])) !== JSON.stringify(canon(y[f])))

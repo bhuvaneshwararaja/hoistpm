@@ -1,0 +1,38 @@
+[package]
+name = "hoistpm-core"
+description = "Command orchestration"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+hoistpm-semver.workspace = true
+hoistpm-manifest.workspace = true
+hoistpm-config.workspace = true
+hoistpm-integrity.workspace = true
+hoistpm-cache.workspace = true
+hoistpm-registry.workspace = true
+hoistpm-fetcher.workspace = true
+hoistpm-extractor.workspace = true
+hoistpm-lockfile.workspace = true
+hoistpm-resolver.workspace = true
+hoistpm-workspace.workspace = true
+hoistpm-security.workspace = true
+hoistpm-lifecycle.workspace = true
+hoistpm-installer.workspace = true
+hoistpm-telemetry.workspace = true
+anyhow.workspace = true
+tokio.workspace = true
+futures.workspace = true
+serde_json.workspace = true
+indexmap.workspace = true
+indicatif.workspace = true
+tracing.workspace = true
+tempfile.workspace = true
+base64.workspace = true
+rustc-hash.workspace = true
+url.workspace = true
+dashmap.workspace = true

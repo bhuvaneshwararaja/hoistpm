@@ -26,8 +26,8 @@ export function home({ benchmarks, highlight, repo }) {
 <section class="hero">
 <div>
 <h1>The npm you know, rebuilt in Rust</h1>
-<p>rnpm installs the same packages into the same places as npm, in a fraction of the time. Your <code>package.json</code>, lockfile and registry stay as they are.</p>
-${code('cd my-app\nrnpm install', 'sh')}
+<p>hoistpm installs the same packages into the same places as npm, in a fraction of the time. Your <code>package.json</code>, lockfile and registry stay as they are.</p>
+${code('cd my-app\nhoistpm install', 'sh')}
 <p class="go"><a class="button" href="getting-started.html">Get started</a>${repo ? `<a href="${repo}">View the source</a>` : '<a href="commands.html">See all commands</a>'}</p>
 </div>
 ${crates()}
@@ -36,11 +36,11 @@ ${crates()}
 <section class="speed">
 <div class="intro">
 <h2>Two to four times faster than npm on a first install</h2>
-<p>With a filled cache, five to fifteen times. Bun is about as fast as rnpm and uses less memory.</p>
+<p>With a filled cache, five to fifteen times. Bun is about as fast as hoistpm and uses less memory.</p>
 </div>
 <div class="chart">
 <div class="pick" role="group" aria-label="Measurement">${pick('what', Object.entries(data).map(([k, d]) => [k, d.label]))}</div>
-<ul id="race" aria-live="polite">${first.map(([tool, v, text]) => `<li${tool === 'rnpm' ? ' class="us"' : ''}><span>${tool}</span><div><i style="width:${Math.max(0.6, (v / max) * 100)}%"></i><b>${text} s</b></div></li>`).join('')}</ul>
+<ul id="race" aria-live="polite">${first.map(([tool, v, text]) => `<li${tool === 'hoistpm' ? ' class="us"' : ''}><span>${tool}</span><div><i style="width:${Math.max(0.6, (v / max) * 100)}%"></i><b>${text} s</b></div></li>`).join('')}</ul>
 <div class="pick" role="group" aria-label="Project">${pick('project', data.cold.rows.map((r, i) => [i, r.name]))}</div>
 <p class="note">Median of three runs on an Apple M4 Pro that was busy with other work. Shorter is better. <a href="benchmarks.html">Method and all numbers</a></p>
 </div>
@@ -49,7 +49,7 @@ ${crates()}
 
 <section class="same">
 <div class="intro"><h2>The same tree as npm 11, checked file by file</h2>
-<p>Where a package lands in <code>node_modules</code> matters to the programs that load it. So rnpm is compared with npm itself, on real projects.</p>
+<p>Where a package lands in <code>node_modules</code> matters to the programs that load it. So hoistpm is compared with npm itself, on real projects.</p>
 <p><a href="compatibility.html">How it is checked, and what differs</a></p></div>
 <dl>
 <div><dt>18 of 18</dt><dd>projects end like npm: 16 identical lockfiles, and 2 refused with the same error</dd></div>
@@ -60,7 +60,7 @@ ${crates()}
 
 <section class="guard">
 <div class="intro"><h2>Decide what gets into your project</h2>
-<p>Put the rules in a file. rnpm enforces them on every install, before it uses a package. An organization can set rules that no project can weaken.</p>
+<p>Put the rules in a file. hoistpm enforces them on every install, before it uses a package. An organization can set rules that no project can weaken.</p>
 <ul>
 <li><b>Wait before trusting new releases.</b> Give others time to notice a bad one.</li>
 <li><b>Approve install scripts one by one.</b> Everything else installs without running code.</li>
@@ -86,9 +86,9 @@ ${code(`{
 
 <section class="ask">
 <div class="intro"><h2>See what an upgrade breaks before you install it</h2>
-<p><code>rnpm impact</code> lists who depends on a package and who would reject the new version. <code>why</code>, <code>graph</code> and <code>--timing</code> answer the other questions that come up.</p>
+<p><code>hoistpm impact</code> lists who depends on a package and who would reject the new version. <code>why</code>, <code>graph</code> and <code>--timing</code> answer the other questions that come up.</p>
 <p><a href="commands.html#understanding-a-project">Commands for understanding a project</a></p></div>
-${code(`$ rnpm impact react@19
+${code(`$ hoistpm impact react@19
 react: 1 copy installed (18.3.1)
   2 direct and 0 transitive dependents
   reached through: react, react-dom

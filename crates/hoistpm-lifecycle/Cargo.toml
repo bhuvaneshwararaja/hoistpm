@@ -1,0 +1,20 @@
+[package]
+name = "hoistpm-lifecycle"
+description = "Lifecycle script execution"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+hoistpm-manifest.workspace = true
+hoistpm-config.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+libc.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

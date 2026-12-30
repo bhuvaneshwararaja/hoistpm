@@ -674,6 +674,273 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
 
 [[package]]
+name = "hoistpm"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "hoistpm-config",
+ "hoistpm-core",
+ "hoistpm-manifest",
+ "hoistpm-telemetry",
+ "mimalloc",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "hoistpm-cache"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "hex",
+ "hoistpm-integrity",
+ "hoistpm-manifest",
+ "rayon",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "hoistpm-config"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "hoistpm-manifest",
+ "serde_json",
+ "tempfile",
+ "url",
+]
+
+[[package]]
+name = "hoistpm-core"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "base64 0.22.1",
+ "dashmap",
+ "futures",
+ "hoistpm-cache",
+ "hoistpm-config",
+ "hoistpm-extractor",
+ "hoistpm-fetcher",
+ "hoistpm-installer",
+ "hoistpm-integrity",
+ "hoistpm-lifecycle",
+ "hoistpm-lockfile",
+ "hoistpm-manifest",
+ "hoistpm-registry",
+ "hoistpm-resolver",
+ "hoistpm-security",
+ "hoistpm-semver",
+ "hoistpm-telemetry",
+ "hoistpm-workspace",
+ "indexmap",
+ "indicatif",
+ "rustc-hash",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "url",
+]
+
+[[package]]
+name = "hoistpm-extractor"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "flate2",
+ "hex",
+ "hoistpm-cache",
+ "hoistpm-integrity",
+ "hoistpm-manifest",
+ "ignore",
+ "serde_json",
+ "sha2",
+ "tar",
+ "tempfile",
+ "tracing",
+]
+
+[[package]]
+name = "hoistpm-fetcher"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "bytes",
+ "dashmap",
+ "hoistpm-cache",
+ "hoistpm-config",
+ "hoistpm-extractor",
+ "hoistpm-integrity",
+ "hoistpm-manifest",
+ "hoistpm-registry",
+ "hoistpm-semver",
+ "hoistpm-telemetry",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "url",
+]
+
+[[package]]
+name = "hoistpm-installer"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "hoistpm-lockfile",
+ "hoistpm-manifest",
+ "hoistpm-telemetry",
+ "libc",
+ "rayon",
+ "rustc-hash",
+ "serde_json",
+ "tracing",
+]
+
+[[package]]
+name = "hoistpm-integration"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "flate2",
+ "hoistpm-integrity",
+ "serde_json",
+ "tar",
+ "tempfile",
+]
+
+[[package]]
+name = "hoistpm-integrity"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "hex",
+ "hoistpm-manifest",
+ "sha1",
+ "sha2",
+]
+
+[[package]]
+name = "hoistpm-lifecycle"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "hoistpm-config",
+ "hoistpm-manifest",
+ "libc",
+ "serde_json",
+ "tempfile",
+ "tracing",
+]
+
+[[package]]
+name = "hoistpm-lockfile"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "hoistpm-manifest",
+ "indexmap",
+ "serde_json",
+]
+
+[[package]]
+name = "hoistpm-manifest"
+version = "0.1.0"
+dependencies = [
+ "hoistpm-semver",
+ "indexmap",
+ "percent-encoding",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
+name = "hoistpm-registry"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "base64 0.22.1",
+ "bytes",
+ "dashmap",
+ "flate2",
+ "hoistpm-cache",
+ "hoistpm-config",
+ "hoistpm-manifest",
+ "hoistpm-semver",
+ "hoistpm-telemetry",
+ "indexmap",
+ "percent-encoding",
+ "reqwest",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "url",
+]
+
+[[package]]
+name = "hoistpm-resolver"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "hoistpm-lockfile",
+ "hoistpm-manifest",
+ "hoistpm-semver",
+ "hoistpm-workspace",
+ "indexmap",
+ "rustc-hash",
+ "serde_json",
+ "tracing",
+]
+
+[[package]]
+name = "hoistpm-security"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "globset",
+ "hex",
+ "hoistpm-lockfile",
+ "hoistpm-manifest",
+ "hoistpm-semver",
+ "indexmap",
+ "serde",
+ "serde_json",
+ "sha1",
+]
+
+[[package]]
+name = "hoistpm-semver"
+version = "0.1.0"
+
+[[package]]
+name = "hoistpm-telemetry"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "hoistpm-workspace"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "globset",
+ "hoistpm-manifest",
+ "indexmap",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "http"
 version = "1.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1335,278 +1602,6 @@ dependencies = [
  "libc",
  "untrusted",
  "windows-sys 0.52.0",
-]
-
-[[package]]
-name = "rnpm-cache"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "hex",
- "rayon",
- "rnpm-integrity",
- "rnpm-manifest",
- "serde",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
-name = "rnpm-cli"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "clap",
- "mimalloc",
- "rnpm-config",
- "rnpm-core",
- "rnpm-manifest",
- "rnpm-telemetry",
- "serde_json",
- "tokio",
-]
-
-[[package]]
-name = "rnpm-config"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "base64 0.22.1",
- "rnpm-manifest",
- "serde_json",
- "tempfile",
- "url",
-]
-
-[[package]]
-name = "rnpm-core"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "base64 0.22.1",
- "dashmap",
- "futures",
- "indexmap",
- "indicatif",
- "rnpm-cache",
- "rnpm-config",
- "rnpm-extractor",
- "rnpm-fetcher",
- "rnpm-installer",
- "rnpm-integrity",
- "rnpm-lifecycle",
- "rnpm-lockfile",
- "rnpm-manifest",
- "rnpm-registry",
- "rnpm-resolver",
- "rnpm-security",
- "rnpm-semver",
- "rnpm-telemetry",
- "rnpm-workspace",
- "rustc-hash",
- "serde_json",
- "tempfile",
- "tokio",
- "tracing",
- "url",
-]
-
-[[package]]
-name = "rnpm-extractor"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "flate2",
- "hex",
- "ignore",
- "rnpm-cache",
- "rnpm-integrity",
- "rnpm-manifest",
- "serde_json",
- "sha2",
- "tar",
- "tempfile",
- "tracing",
-]
-
-[[package]]
-name = "rnpm-fetcher"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "bytes",
- "dashmap",
- "futures",
- "rnpm-cache",
- "rnpm-config",
- "rnpm-extractor",
- "rnpm-integrity",
- "rnpm-manifest",
- "rnpm-registry",
- "rnpm-semver",
- "rnpm-telemetry",
- "serde_json",
- "tempfile",
- "tokio",
- "tracing",
- "url",
-]
-
-[[package]]
-name = "rnpm-installer"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "libc",
- "rayon",
- "rnpm-cache",
- "rnpm-lockfile",
- "rnpm-manifest",
- "rnpm-telemetry",
- "rustc-hash",
- "serde_json",
- "tracing",
-]
-
-[[package]]
-name = "rnpm-integration"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "flate2",
- "rnpm-integrity",
- "serde_json",
- "tar",
- "tempfile",
-]
-
-[[package]]
-name = "rnpm-integrity"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "hex",
- "rnpm-manifest",
- "sha1",
- "sha2",
-]
-
-[[package]]
-name = "rnpm-lifecycle"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "libc",
- "rnpm-config",
- "rnpm-manifest",
- "serde_json",
- "tempfile",
- "tracing",
-]
-
-[[package]]
-name = "rnpm-lockfile"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "indexmap",
- "rnpm-manifest",
- "serde_json",
-]
-
-[[package]]
-name = "rnpm-manifest"
-version = "0.1.0"
-dependencies = [
- "indexmap",
- "percent-encoding",
- "rnpm-semver",
- "rustc-hash",
- "serde_json",
- "tempfile",
- "thiserror",
- "url",
-]
-
-[[package]]
-name = "rnpm-registry"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "base64 0.22.1",
- "bytes",
- "dashmap",
- "flate2",
- "indexmap",
- "percent-encoding",
- "reqwest",
- "rnpm-cache",
- "rnpm-config",
- "rnpm-manifest",
- "rnpm-semver",
- "rnpm-telemetry",
- "rustc-hash",
- "serde",
- "serde_json",
- "tokio",
- "tracing",
- "url",
-]
-
-[[package]]
-name = "rnpm-resolver"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "indexmap",
- "rnpm-lockfile",
- "rnpm-manifest",
- "rnpm-semver",
- "rnpm-workspace",
- "rustc-hash",
- "serde_json",
- "tracing",
-]
-
-[[package]]
-name = "rnpm-security"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "globset",
- "hex",
- "indexmap",
- "rnpm-lockfile",
- "rnpm-manifest",
- "rnpm-semver",
- "serde",
- "serde_json",
- "sha1",
-]
-
-[[package]]
-name = "rnpm-semver"
-version = "0.1.0"
-
-[[package]]
-name = "rnpm-telemetry"
-version = "0.1.0"
-dependencies = [
- "serde_json",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "rnpm-workspace"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "globset",
- "indexmap",
- "rnpm-manifest",
- "serde_json",
- "tempfile",
 ]
 
 [[package]]

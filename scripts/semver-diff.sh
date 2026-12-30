@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# Differential test: rnpm-semver against the `semver` module bundled with npm.
+# Differential test: hoistpm-semver against npm's `semver` module.
+# usage: semver-diff.sh [cases]    SEMVER=<dir> compares with another copy
 set -euo pipefail
 cd "$(dirname "$0")/.."
-# npm 11's semver is the reference; older ones treat `<0.0.0-0` differently.
-if [ -z "${SEMVER:-}" ]; then
-  SEMVER=$({ ls -d "$(npm root -g)/npm/node_modules/semver" "$HOME"/.nvm/versions/node/*/lib/node_modules/npm/node_modules/semver 2>/dev/null || true; } |
-    while read -r d; do echo "$(sed -n 's/.*"version": "\(.*\)".*/\1/p' "$d/package.json" | head -1) $d"; done | sort -V | tail -1 | cut -d' ' -f2)
-fi
-echo "reference: $SEMVER"
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+# The version bundled with npm 11.21 and 12. Older ones accept `1.x.2`.
+if [ -z "${SEMVER:-}" ]; then
+  (cd "$W" && npm pack --silent semver@7.8.6 && tar xzf semver-7.8.6.tgz) >/dev/null
+  SEMVER=$W/package
+fi
+echo "reference: semver $(node -p "require('$SEMVER/package.json').version")"
 cat > "$W/gen.js" <<'J'
 const semver = require(process.argv[2]), fs = require('fs')
 let s = +process.argv[5] // mulberry32
@@ -35,12 +36,12 @@ for (let i = 0; i < N; i++) {
 fs.writeFileSync(process.argv[3] + '/in', inp.join('\n') + '\n'); fs.writeFileSync(process.argv[3] + '/exp', exp.join('\n') + '\n')
 J
 N="${1:-50000}"; SHARDS=4 # shards are independent and run in parallel
-cargo build -q -p rnpm-semver --example oracle
+cargo build -q -p hoistpm-semver --example oracle
 for i in $(seq $SHARDS); do (
   mkdir "$W/$i"; node "$W/gen.js" "$SEMVER" "$W/$i" "$N" "$((i * 7919 + ${SEED:-0}))"
   target/debug/examples/oracle < "$W/$i/in" > "$W/$i/out"
   paste -d'|' "$W/$i/in" "$W/$i/exp" "$W/$i/out" | awk -F'|' '$(NF-1)!=$NF' > "$W/$i/bad"
 ) & done; wait
 cat "$W"/*/bad > "$W/bad"
-if [ -s "$W/bad" ]; then echo "MISMATCH (op, a, b | npm | rnpm): $(wc -l < "$W/bad")"; sed -n 1,25p "$W/bad"; exit 1; fi
+if [ -s "$W/bad" ]; then echo "MISMATCH (op, a, b | npm | hoistpm): $(wc -l < "$W/bad")"; sed -n 1,25p "$W/bad"; exit 1; fi
 echo "semver: $((N * SHARDS)) random cases identical to npm's semver"

@@ -16,15 +16,15 @@ By default install scripts run, as in npm. Adding a list to `package.json`
 restricts them to approved packages:
 
 ```json
-{ "rnpm": { "allowScripts": ["esbuild", "sharp@^0.33"] } }
+{ "hoistpm": { "allowScripts": ["esbuild", "sharp@^0.33"] } }
 ```
 
-`rnpm approve-scripts` shows which packages have scripts and what they run.
-`rnpm approve-scripts <name>` approves one; `rnpm rebuild` then runs it.
+`hoistpm approve-scripts` shows which packages have scripts and what they run.
+`hoistpm approve-scripts <name>` approves one; `hoistpm rebuild` then runs it.
 
 ## Policies
 
-`rnpm-policy.json` in the project is enforced on every install:
+`hoistpm-policy.json` in the project is enforced on every install:
 
 ```json
 {
@@ -47,14 +47,14 @@ organization has not, or replace the policy with its own `policy=` line. If the 
 loaded, and no earlier copy is cached, the install fails.
 
 A policy is a guard rail, not a sandbox: someone who controls the machine's
-configuration can remove it. Enforce it in CI too, with `rnpm policy`.
+configuration can remove it. Enforce it in CI too, with `hoistpm policy`.
 
 `minimumReleaseAgeDays` applies when versions are chosen. Versions already in the
 lockfile are not re-checked.
 
 ## Reports
 
-`rnpm audit`, `rnpm licenses`, `rnpm policy` and
-`rnpm sbom --sbom-format=cyclonedx|spdx`. All accept `--json` and exit with a
+`hoistpm audit`, `hoistpm licenses`, `hoistpm policy` and
+`hoistpm sbom --sbom-format=cyclonedx|spdx`. All accept `--json` and exit with a
 non-zero status when they find a problem (SBOM generation does not judge).
 SBOM timestamps honour `SOURCE_DATE_EPOCH`, for reproducible output.

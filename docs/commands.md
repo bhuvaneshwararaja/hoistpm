@@ -22,11 +22,11 @@ Inside a workspace folder, commands apply to that workspace.
 
 ## Dependencies
 
-### rnpm install
+### hoistpm install
 
 ```sh
-rnpm install                       # everything in package.json
-rnpm install <package>...          # add packages
+hoistpm install                       # everything in package.json
+hoistpm install <package>...          # add packages
 ```
 
 Aliases: `i`, `add`. A package can be written as:
@@ -53,48 +53,48 @@ Aliases: `i`, `add`. A package can be written as:
 | `--before <date>`, `--min-release-age <days>` | Ignore versions published later than that |
 | `--no-audit`, `--no-fund` | Skip the vulnerability check or the funding note |
 
-### rnpm ci
+### hoistpm ci
 
 ```sh
-rnpm ci
+hoistpm ci
 ```
 
 Deletes `node_modules` and installs exactly what the lockfile says. It fails if
 the lockfile is missing or does not match `package.json`, and never changes
 either. Use it on [build servers](ci.md).
 
-### rnpm uninstall
+### hoistpm uninstall
 
 ```sh
-rnpm uninstall <package>...
+hoistpm uninstall <package>...
 ```
 
 Aliases: `rm`, `remove`, `un`. Add `-g` for global packages.
 
-### rnpm update
+### hoistpm update
 
 ```sh
-rnpm update                        # everything
-rnpm update <package>...
+hoistpm update                        # everything
+hoistpm update <package>...
 ```
 
 Moves packages to the newest versions their declared ranges allow. To go beyond
-the range, install the version: `rnpm install react@19`.
+the range, install the version: `hoistpm install react@19`.
 
-### rnpm dedupe
+### hoistpm dedupe
 
 Removes copies of a package where one version satisfies every dependent.
 
-### rnpm prune
+### hoistpm prune
 
 Removes packages from `node_modules` that the project does not need. With
 `--omit=dev` it also removes development dependencies, for example before you
 copy an application into an image.
 
-### rnpm rebuild
+### hoistpm rebuild
 
 ```sh
-rnpm rebuild [package]...
+hoistpm rebuild [package]...
 ```
 
 Runs install scripts again and recreates the links in `node_modules/.bin`. Use
@@ -103,58 +103,58 @@ it after you change the Node.js version or
 
 ## Running code
 
-### rnpm run
+### hoistpm run
 
 ```sh
-rnpm run                           # list the scripts
-rnpm run <script> [-- <argument>...]
+hoistpm run                           # list the scripts
+hoistpm run <script> [-- <argument>...]
 ```
 
-Runs `pre<script>` and `post<script>` too. `rnpm test`, `start`, `stop` and
+Runs `pre<script>` and `post<script>` too. `hoistpm test`, `start`, `stop` and
 `restart` are shortcuts. With `--workspaces`, workspaces without the script are
 skipped. `--if-present` makes a missing script succeed.
 
-### rnpm exec
+### hoistpm exec
 
 ```sh
-rnpm exec <command> [argument]...
-rnpm exec --package=<package> -- <command>
-rnpm exec -c '<shell command>'
+hoistpm exec <command> [argument]...
+hoistpm exec --package=<package> -- <command>
+hoistpm exec -c '<shell command>'
 ```
 
 Alias: `x`, or `rnpx`. Uses the command in `node_modules` if there is one.
 Otherwise it asks, installs the package into the store and runs it from there.
 `--yes` answers the question, `--no-yes` refuses.
 
-Options for rnpm go before the command; everything after it belongs to the
+Options for hoistpm go before the command; everything after it belongs to the
 command.
 
-### rnpm init
+### hoistpm init
 
 ```sh
-rnpm init                          # write a package.json
-rnpm init vite my-app              # run create-vite
-rnpm init @scope                   # run @scope/create
+hoistpm init                          # write a package.json
+hoistpm init vite my-app              # run create-vite
+hoistpm init @scope                   # run @scope/create
 ```
 
 `-y` accepts the defaults.
 
 ## Understanding a project
 
-### rnpm ls
+### hoistpm ls
 
 ```sh
-rnpm ls [package]...
+hoistpm ls [package]...
 ```
 
 Lists direct dependencies. `--all` prints the whole tree, `--depth=<n>` part of
 it. With a package name, it shows every way that package is reached. Missing
 packages make it exit with 1.
 
-### rnpm why
+### hoistpm why
 
 ```text
-$ rnpm why loose-envify
+$ hoistpm why loose-envify
 loose-envify@1.4.0
 node_modules/loose-envify
   loose-envify@"^1.1.0" from react@18.3.1
@@ -164,10 +164,10 @@ node_modules/loose-envify
 
 Explains why each copy of a package is installed. Alias: `explain`.
 
-### rnpm impact
+### hoistpm impact
 
 ```text
-$ rnpm impact react@19
+$ hoistpm impact react@19
 react: 1 copy installed (18.3.1)
   2 direct and 0 transitive dependents
   reached through: react, react-dom
@@ -182,34 +182,34 @@ Changing to 19.3.1 (breaking by semver):
 Shows what depends on a package before you change it. With a version, it also
 shows which dependents accept it and how its own dependencies differ.
 
-### rnpm graph
+### hoistpm graph
 
 ```sh
-rnpm graph [package]... --format=mermaid   # or dot, json
+hoistpm graph [package]... --format=mermaid   # or dot, json
 ```
 
 Prints the dependency graph. With package names, only what leads to them. For a
-picture: `rnpm graph react --format=dot | dot -Tsvg > graph.svg`.
+picture: `hoistpm graph react --format=dot | dot -Tsvg > graph.svg`.
 
-### rnpm outdated
+### hoistpm outdated
 
 Lists direct dependencies that have newer versions, and exits with 1 if there
 are any. `--all` includes indirect ones.
 
-### rnpm view
+### hoistpm view
 
 ```sh
-rnpm view <package>[@version] [field]...
-rnpm view react version dist-tags.latest
+hoistpm view <package>[@version] [field]...
+hoistpm view react version dist-tags.latest
 ```
 
 Shows what the registry knows about a package. Aliases: `info`, `show`.
 
-### rnpm workspaces
+### hoistpm workspaces
 
 Lists workspaces and how they use each other.
 
-### rnpm fund
+### hoistpm fund
 
 Lists the funding pages of installed packages.
 
@@ -219,34 +219,34 @@ Lists the funding pages of installed packages.
 
 | Command | Effect |
 |---|---|
-| `rnpm audit` | Report known vulnerabilities; exits with 1 if there are any |
-| `rnpm audit --audit-level=high` | Fail only from this severity: `low`, `moderate`, `high`, `critical` |
-| `rnpm audit fix` | Update to safe versions within the declared ranges; with `--force`, beyond them |
-| `rnpm licenses` | Count packages by license; `--long` names them |
-| `rnpm sbom --sbom-format=cyclonedx` | Write a software bill of materials; also `spdx` |
-| `rnpm policy` | Check the lockfile against the policy, install nothing |
-| `rnpm approve-scripts [package]...` | Review or approve install scripts |
+| `hoistpm audit` | Report known vulnerabilities; exits with 1 if there are any |
+| `hoistpm audit --audit-level=high` | Fail only from this severity: `low`, `moderate`, `high`, `critical` |
+| `hoistpm audit fix` | Update to safe versions within the declared ranges; with `--force`, beyond them |
+| `hoistpm licenses` | Count packages by license; `--long` names them |
+| `hoistpm sbom --sbom-format=cyclonedx` | Write a software bill of materials; also `spdx` |
+| `hoistpm policy` | Check the lockfile against the policy, install nothing |
+| `hoistpm approve-scripts [package]...` | Review or approve install scripts |
 
 ## Publishing
 
-### rnpm version
+### hoistpm version
 
 ```sh
-rnpm version <patch|minor|major|prepatch|preminor|premajor|prerelease|1.2.3>
+hoistpm version <patch|minor|major|prepatch|preminor|premajor|prerelease|1.2.3>
 ```
 
 Changes the version in `package.json` and the lockfile. In a Git repository it
 also commits and tags; `--no-git-tag-version` prevents that.
 
-### rnpm pack
+### hoistpm pack
 
 Creates the tarball that `publish` would upload. `--dry-run` only lists its
 files. `--pack-destination=<dir>` says where to put it.
 
-### rnpm publish
+### hoistpm publish
 
 ```sh
-rnpm publish [folder or tarball]
+hoistpm publish [folder or tarball]
 ```
 
 | Option | Effect |
@@ -256,32 +256,32 @@ rnpm publish [folder or tarball]
 | `--otp <code>` | One-time password for two-factor authentication |
 | `--dry-run` | Do everything except the upload |
 
-### rnpm dist-tag
+### hoistpm dist-tag
 
 ```sh
-rnpm dist-tag ls [package]
-rnpm dist-tag add <package>@<version> [tag]
-rnpm dist-tag rm <package> <tag>
+hoistpm dist-tag ls [package]
+hoistpm dist-tag add <package>@<version> [tag]
+hoistpm dist-tag rm <package> <tag>
 ```
 
 ### Accounts
 
-`rnpm login` opens the registry's web login and saves a token in `~/.npmrc`,
-readable only by you. `rnpm logout` revokes and removes it. `rnpm whoami` prints
+`hoistpm login` opens the registry's web login and saves a token in `~/.npmrc`,
+readable only by you. `hoistpm logout` revokes and removes it. `hoistpm whoami` prints
 the account.
 
 ## Maintenance
 
 | Command | Effect |
 |---|---|
-| `rnpm cache dir` | Print the location of the store |
-| `rnpm cache ls` | List stored packages |
-| `rnpm cache verify` | Check every stored file and remove damaged packages |
-| `rnpm cache clean` | Delete the store |
-| `rnpm config list` | Show settings and where each comes from; tokens are hidden |
-| `rnpm config get`, `set`, `delete` | Read or change settings, see [Configuration](configuration.md) |
-| `rnpm ping` | Check the connection to the registry |
-| `rnpm root`, `rnpm prefix` | Print the `node_modules` or project folder; `-g` for the global one |
+| `hoistpm cache dir` | Print the location of the store |
+| `hoistpm cache ls` | List stored packages |
+| `hoistpm cache verify` | Check every stored file and remove damaged packages |
+| `hoistpm cache clean` | Delete the store |
+| `hoistpm config list` | Show settings and where each comes from; tokens are hidden |
+| `hoistpm config get`, `set`, `delete` | Read or change settings, see [Configuration](configuration.md) |
+| `hoistpm ping` | Check the connection to the registry |
+| `hoistpm root`, `hoistpm prefix` | Print the `node_modules` or project folder; `-g` for the global one |
 
 ## Exit codes
 

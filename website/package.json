@@ -1,8 +1,8 @@
 {
-  "name": "rnpm-website",
+  "name": "hoistpm-website",
   "private": true,
   "type": "module",
-  "description": "Builds the rnpm documentation website",
+  "description": "Builds the hoistpm documentation website",
   "scripts": {
     "build": "node build.mjs",
     "preview": "node build.mjs && node preview.mjs"

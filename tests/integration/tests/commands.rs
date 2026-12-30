@@ -1,4 +1,4 @@
-use rnpm_integration::Sandbox;
+use hoistpm_integration::Sandbox;
 use serde_json::json;
 
 fn graph() -> Sandbox {
@@ -76,7 +76,7 @@ fn scripts() {
     assert!(at("\none") < at("\ntwo 3.2.1 80 a") && at("\ntwo") < at("\nthree"));
     assert_eq!(s.run("run bad").code, 7);
     assert!(s.run("test").ok().out.contains("tested"));
-    assert!(s.run("run biuld").fails("ENOSCRIPT").err.contains("rnpm run build"));
+    assert!(s.run("run biuld").fails("ENOSCRIPT").err.contains("hoistpm run build"));
     s.run("run nope --if-present").ok();
 }
 

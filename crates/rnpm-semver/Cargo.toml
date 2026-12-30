@@ -1,9 +1,0 @@
-[package]
-name = "rnpm-semver"
-description = "npm-compatible semantic versioning"
-version.workspace = true
-edition.workspace = true
-license.workspace = true
-rust-version.workspace = true
-
-[dependencies]

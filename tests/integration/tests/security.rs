@@ -1,4 +1,4 @@
-use rnpm_integration::Sandbox;
+use hoistpm_integration::Sandbox;
 use serde_json::json;
 
 #[test]
@@ -55,7 +55,7 @@ fn tarballs_cannot_escape() {
 #[test]
 fn credentials_stay_with_their_registry() {
     let s = Sandbox::new();
-    let other = rnpm_integration::Registry::new();
+    let other = hoistpm_integration::Registry::new();
     other.add("@corp/x@1.0.0", json!({}));
     s.registry.add("pub@1.0.0", json!({}));
     let host = other.url.trim_start_matches("http:").to_string();
@@ -92,11 +92,11 @@ fn install_scripts_run_by_default() {
 #[test]
 fn script_approval() {
     let s = scripted();
-    s.package(json!({"name": "proj", "rnpm": {"allowScripts": []}}));
+    s.package(json!({"name": "proj", "hoistpm": {"allowScripts": []}}));
     let r = s.run("install builds").ok();
     assert!(r.err.contains("builds@1.0.0") && !s.exists("node_modules/builds/ran-post"), "{}", r.err);
     s.run("approve-scripts builds").ok();
-    assert_eq!(s.json("package.json")["rnpm"]["allowScripts"], json!(["builds"]));
+    assert_eq!(s.json("package.json")["hoistpm"]["allowScripts"], json!(["builds"]));
     s.run("rebuild").ok();
     assert!(s.exists("node_modules/builds/ran-post"));
 }
@@ -106,7 +106,7 @@ fn policies() {
     let s = scripted();
     s.registry.add("gpl@1.0.0", json!({"license": "GPL-3.0"})).add("mit@1.0.0", json!({"license": "MIT"}));
     s.registry.add("fresh@1.0.0", json!({})).add("fresh@1.1.0", json!({})).published("fresh@1.1.0", "2999-01-01T00:00:00.000Z");
-    s.write("rnpm-policy.json", r#"{"blockedPackages":[{"package":"breaks","reason":"compromised"}],"licenses":{"deny":["GPL-3.0"]},"minimumReleaseAgeDays":3}"#);
+    s.write("hoistpm-policy.json", r#"{"blockedPackages":[{"package":"breaks","reason":"compromised"}],"licenses":{"deny":["GPL-3.0"]},"minimumReleaseAgeDays":3}"#);
     s.run("install mit").ok();
     s.run("install gpl").fails("GPL-3.0");
     assert!(!s.exists("node_modules/gpl") && s.json("package.json")["dependencies"].get("gpl").is_none());
@@ -114,7 +114,7 @@ fn policies() {
     s.run("install fresh").ok();
     assert_eq!(s.version("fresh"), "1.0.0");
     s.run("policy").ok();
-    s.write("rnpm-policy.json", r#"{"blokedPackages":[]}"#);
+    s.write("hoistpm-policy.json", r#"{"blokedPackages":[]}"#);
     s.run("install").fails("invalid policy");
 }
 
@@ -124,7 +124,7 @@ fn organization_policy() {
     s.registry.file("policy.json", r#"{"scripts":"approved","blockedPackages":["evil"]}"#);
     s.registry.add("evil@1.0.0", json!({}));
     s.write("../home/.npmrc", &format!("registry={0}\npolicy={0}policy.json\n", s.registry.url));
-    s.package(json!({"name": "proj", "rnpm": {"allowScripts": ["builds"]}}));
+    s.package(json!({"name": "proj", "hoistpm": {"allowScripts": ["builds"]}}));
     s.run("install evil").fails("EPOLICY");
     // The project alone cannot approve what the organization restricts.
     s.run("install builds").ok();

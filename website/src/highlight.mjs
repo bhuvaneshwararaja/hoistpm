@@ -1,7 +1,7 @@
 // Just enough syntax colouring for the languages used in the docs.
 const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])
 const rules = {
-  sh: /(?<c>(?<=^|\s)#.*)|(?<s>'[^']*'|"[^"]*")|(?<k>(?<=^|\| |&& )(?:rnpm|npm|cargo|git|cd|ln|node)\b)|(?<f>(?<=\s)--?[a-zA-Z][\w-]*)|(?<v><[^>\n]+>)/gm,
+  sh: /(?<c>(?<=^|\s)#.*)|(?<s>'[^']*'|"[^"]*")|(?<k>(?<=^|\| |&& )(?:hoistpm|npm|cargo|git|cd|ln|node)\b)|(?<f>(?<=\s)--?[a-zA-Z][\w-]*)|(?<v><[^>\n]+>)/gm,
   json: /(?<k>"[^"\n]*"(?=\s*:))|(?<s>"[^"\n]*")|(?<v>\b(?:true|false|null|\d+)\b)/g,
   yaml: /(?<c>(?<=^|\s)#.*)|(?<k>(?<=^[\s-]*)[\w-]+(?=:))|(?<s>'[^'\n]*'|"[^"\n]*")|(?<v>\$\{\{.*?\}\}|<[^>\n]+>)/gm,
   ini: /(?<c>^[;#].*)|(?<k>^[^=\n]+(?==))|(?<v>\$\{[^}]+\})/gm,

@@ -25,7 +25,7 @@ The tests start their own registry and need no network. To try your build on a
 project without touching your real store:
 
 ```sh
-RNPM_CACHE=/tmp/rnpm-dev <path to rnpm>/target/debug/rnpm install
+HOISTPM_CACHE=/tmp/hoistpm-dev <path to hoistpm>/target/debug/hoistpm install
 ```
 
 [Architecture](docs/architecture.md) explains how an install works and which
@@ -54,7 +54,7 @@ before and after.
 
 ## Guidelines
 
-- **npm's behavior is the specification.** Where rnpm differs on purpose, say so
+- **npm's behavior is the specification.** Where hoistpm differs on purpose, say so
   in [Compatibility](docs/compatibility.md).
 - **Every fix comes with a test** that fails without it. Behavior users can see
   belongs in `tests/integration`, which runs the real program.
@@ -67,7 +67,7 @@ before and after.
 - **Documentation is part of the change.** Edit the Markdown files in `docs`; the
   website is generated from them.
 
-Do not copy code from npm or other projects into rnpm. Describe the behavior and
+Do not copy code from npm or other projects into hoistpm. Describe the behavior and
 write your own.
 
 ## Commits and pull requests

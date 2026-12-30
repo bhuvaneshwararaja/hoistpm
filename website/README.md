@@ -6,9 +6,9 @@ serve it, at the root of a domain or in a subfolder.
 
 ```sh
 cd website
-rnpm ci            # or npm ci
-rnpm run build     # writes dist/
-rnpm run preview   # builds, then serves http://localhost:8080
+hoistpm ci            # or npm ci
+hoistpm run build     # writes dist/
+hoistpm run preview   # builds, then serves http://localhost:8080
 ```
 
 | File | Purpose |

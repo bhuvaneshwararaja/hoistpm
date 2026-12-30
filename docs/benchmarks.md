@@ -1,6 +1,6 @@
 # Benchmarks
 
-Measured on 30 December 2026 with rnpm 0.1.0, npm 11.12.1, pnpm 10.26.0 and
+Measured on 30 December 2026 with hoistpm 0.1.0, npm 11.12.1, pnpm 10.26.0 and
 Bun 1.5.0. Median of three runs, with the fastest and slowest in parentheses.
 
 ## Against the targets
@@ -12,7 +12,7 @@ Bun 1.5.0. Median of three runs, with the fastest and slowest in parentheses.
 | Startup below 50 ms | about 5 ms | met |
 | Memory 50% below npm, cold install | 51% to 83% lower | met |
 
-rnpm is faster than npm and pnpm in every measurement. **It is not faster than
+hoistpm is faster than npm and pnpm in every measurement. **It is not faster than
 Bun overall:** cold installs are level, each of the two wins some of the other
 measurements, and Bun uses less memory in every one.
 
@@ -20,7 +20,7 @@ measurements, and Bun uses less memory in every one.
 
 No cache, lockfile or `node_modules`. Seconds:
 
-| | rnpm | npm | pnpm | Bun |
+| | hoistpm | npm | pnpm | Bun |
 |---|---:|---:|---:|---:|
 | React + Vite | 2.04 (2.02–2.23) | 9.08 (8.30–9.23) | 5.56 (4.69–5.58) | 2.09 (1.37–2.13) |
 | Next.js | 7.01 (6.65–7.06) | 13.2 (12.5–13.5) | 22.1 (19.7–22.3) | 6.57 (6.41–6.74) |
@@ -29,7 +29,7 @@ No cache, lockfile or `node_modules`. Seconds:
 
 Peak memory in MB:
 
-| | rnpm | npm | pnpm | Bun |
+| | hoistpm | npm | pnpm | Bun |
 |---|---:|---:|---:|---:|
 | React + Vite | 263 | 1077 | 1545 | 194 |
 | Next.js | 417 | 848 | 1897 | 262 |
@@ -40,7 +40,7 @@ Peak memory in MB:
 
 Cache and lockfile present, `node_modules` deleted. Seconds:
 
-| | rnpm | npm | pnpm | Bun |
+| | hoistpm | npm | pnpm | Bun |
 |---|---:|---:|---:|---:|
 | React + Vite | 0.48 (0.30–0.55) | 2.63 (2.36–3.32) | 2.34 (2.16–2.34) | 0.20 (0.18–0.21) |
 | Next.js | 0.51 (0.47–0.83) | 7.47 (7.14–8.19) | 5.46 (4.91–5.84) | 0.47 (0.44–0.94) |
@@ -51,7 +51,7 @@ Cache and lockfile present, `node_modules` deleted. Seconds:
 
 Everything is up to date. Seconds:
 
-| | rnpm | npm | pnpm | Bun |
+| | hoistpm | npm | pnpm | Bun |
 |---|---:|---:|---:|---:|
 | React + Vite | 0.04 (0.02–0.15) | 0.41 (0.40–1.09) | 0.26 (0.26–0.29) | 0.07 (0.04–0.10) |
 | Next.js | 0.02 (0.02–0.06) | 1.06 (0.67–1.14) | 0.28 (0.26–0.29) | 0.08 (0.08–0.14) |
@@ -65,16 +65,16 @@ Everything is up to date. Seconds:
   average between 25 and 50. Installing is mostly writing files, so every tool is
   slower here than on a clean machine. Tools took turns within each round, so
   that changes in load affect them all. Differences under about 20%, which
-  includes the cold installs of rnpm and Bun, are noise.
+  includes the cold installs of hoistpm and Bun, are noise.
 - **The registry is a local mirror** that adds 20 ms to each response
   (`benchmarks/mirror.mjs`). It removes the variation of the internet, and also
   its bandwidth limit: on a slow connection, download time dominates and the
   tools move closer together.
 - **Install scripts are off**, since they take the same time with every tool.
-- The tools do different work. npm and rnpm produce the same tree. pnpm and Bun
+- The tools do different work. npm and hoistpm produce the same tree. pnpm and Bun
   resolve differently, and pnpm links packages in its own layout.
 - Memory is the peak resident size reported by `/usr/bin/time`.
-- Only macOS with APFS was measured. There rnpm clones a whole package with one
+- Only macOS with APFS was measured. There hoistpm clones a whole package with one
   system call. Expect smaller gains on Linux without reflinks, and on Windows.
 
 ## Run it yourself

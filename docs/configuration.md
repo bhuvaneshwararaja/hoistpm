@@ -1,7 +1,7 @@
 # Configuration
 
-rnpm reads npm's configuration. If npm works on your machine, including with a
-private registry or a proxy, rnpm needs no setup.
+hoistpm reads npm's configuration. If npm works on your machine, including with a
+private registry or a proxy, hoistpm needs no setup.
 
 ## Where settings come from
 
@@ -16,16 +16,16 @@ The first place that has a setting wins:
 `policy` is the exception: the policies of all five are combined, so that a
 project cannot switch off the policy of its organization.
 
-`rnpm config list` shows the result and the origin of every setting.
-`rnpm config set <key> <value>` writes to `~/.npmrc`; add `--location=project`
+`hoistpm config list` shows the result and the origin of every setting.
+`hoistpm config set <key> <value>` writes to `~/.npmrc`; add `--location=project`
 for the project file. In an `.npmrc`, `${NAME}` is replaced by an environment
 variable.
 
-## Settings of rnpm
+## Settings of hoistpm
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `rnpm-cache` | `~/.rnpm` | Location of the package store. The variable `RNPM_CACHE` takes precedence |
+| `hoistpm-cache` | `~/.hoistpm` | Location of the package store. The variable `HOISTPM_CACHE` takes precedence |
 | `link-method` | `auto` | How packages get into `node_modules`: `auto`, `copy` or `hardlink` |
 | `policy` | none | Organization [policy](security.md#policies): a path or https URL |
 
@@ -79,12 +79,12 @@ line in `~/.npmrc`.
 | Variable | Meaning |
 |---|---|
 | `npm_config_<setting>` | Any setting, with `_` for `-` |
-| `RNPM_CACHE` | Location of the package store |
-| `RNPM_LOG` | Log filter, for example `rnpm_resolver=debug` |
+| `HOISTPM_CACHE` | Location of the package store |
+| `HOISTPM_LOG` | Log filter, for example `hoistpm_resolver=debug` |
 | `CI` | Turns off questions and progress bars |
 | `SOURCE_DATE_EPOCH` | Timestamp for reproducible SBOMs |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | Send a trace of each command to this collector |
 | `OTEL_EXPORTER_OTLP_HEADERS`, `OTEL_SERVICE_NAME` | Headers and service name for it |
 
-rnpm collects no usage data. It contacts the registry, the hosts of Git and URL
+hoistpm collects no usage data. It contacts the registry, the hosts of Git and URL
 dependencies, and the policy and trace addresses you configure.

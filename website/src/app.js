@@ -32,7 +32,7 @@
   const load = () => (index ??= new Promise((ok, no) => {
     const s = document.createElement('script')
     s.src = 'search.js'
-    s.onload = () => ok(window.RNPM_SEARCH)
+    s.onload = () => ok(window.HOISTPM_SEARCH)
     s.onerror = no
     document.head.append(s)
   }))

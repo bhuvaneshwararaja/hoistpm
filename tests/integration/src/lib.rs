@@ -81,7 +81,7 @@ impl Registry {
     fn insert(&self, name: &str, version: &str, mut m: Value, tgz: Vec<u8>) {
         let base = name.rsplit('/').next().unwrap();
         let path = format!("{name}/-/{base}-{version}.tgz");
-        m["dist"] = json!({"tarball": format!("{}{path}", self.url), "integrity": rnpm_integrity::Integrity::compute(&tgz).to_string(), "shasum": rnpm_integrity::sha1_hex(&tgz)});
+        m["dist"] = json!({"tarball": format!("{}{path}", self.url), "integrity": hoistpm_integrity::Integrity::compute(&tgz).to_string(), "shasum": hoistpm_integrity::sha1_hex(&tgz)});
         let s = m.get("scripts").cloned().unwrap_or_default();
         if ["preinstall", "install", "postinstall"].iter().any(|k| s.get(k).is_some()) {
             m["hasInstallScript"] = json!(true);
@@ -158,7 +158,7 @@ impl Registry {
             let mut body = vec![0; len];
             r.read_exact(&mut body).unwrap();
             let (status, out) = self.answer(&method, &path.replace("%2f", "/").replace("%2F", "/"), &auth, &body);
-            let tag = format!("\"{}\"", rnpm_integrity::sha1_hex(&out));
+            let tag = format!("\"{}\"", hoistpm_integrity::sha1_hex(&out));
             let (status, out) = if status == 200 && etag == tag { (304, vec![]) } else { (status, out) };
             let _ = write!(w, "HTTP/1.1 {status} X\r\ncontent-length: {}\r\netag: {tag}\r\n\r\n", out.len());
             if w.write_all(&out).is_err() {
@@ -235,14 +235,14 @@ impl Registry {
 fn binary() -> &'static Path {
     static BIN: OnceLock<PathBuf> = OnceLock::new();
     BIN.get_or_init(|| {
-        if let Some(p) = std::env::var_os("RNPM_BIN") {
+        if let Some(p) = std::env::var_os("HOISTPM_BIN") {
             return p.into();
         }
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let cargo = std::env::var("CARGO").unwrap_or("cargo".into());
-        assert!(Command::new(cargo).args(["build", "-q", "-p", "rnpm-cli"]).current_dir(&root).status().unwrap().success());
+        assert!(Command::new(cargo).args(["build", "-q", "-p", "hoistpm"]).current_dir(&root).status().unwrap().success());
         let target = std::env::var_os("CARGO_TARGET_DIR").map_or(root.join("target"), |t| root.join(t));
-        target.join("debug").join(if cfg!(windows) { "rnpm.exe" } else { "rnpm" }).canonicalize().unwrap()
+        target.join("debug").join(if cfg!(windows) { "hoistpm.exe" } else { "hoistpm" }).canonicalize().unwrap()
     })
 }
 
@@ -325,7 +325,7 @@ impl Sandbox {
             c.env_remove(k);
         }
         let t = self.tmp.path();
-        c.env("HOME", t.join("home")).env("USERPROFILE", t.join("home")).env("RNPM_CACHE", t.join("cache"));
+        c.env("HOME", t.join("home")).env("USERPROFILE", t.join("home")).env("HOISTPM_CACHE", t.join("cache"));
         c.env("npm_config_prefix", t.join("prefix")).env("npm_config_fetch_retry_mintimeout", "10").env("CI", "1");
         c
     }

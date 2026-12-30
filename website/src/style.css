@@ -75,7 +75,7 @@ pre .c { color: #c4a496 } pre .k { color: var(--yellow) } pre .s { color: #ffb48
 .pick button:hover { background: var(--blush) }
 .pick button[aria-pressed=true] { background: var(--iron); border-color: var(--iron); color: #fff }
 #race { list-style: none; margin: 22px 0; padding: 0; display: grid; gap: 10px }
-#race li { display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: 12px; font-weight: 500 }
+#race li { display: grid; grid-template-columns: 74px 1fr; align-items: center; gap: 12px; font-weight: 500 }
 #race div { display: flex; align-items: center; gap: 10px; padding-right: 92px }
 #race i { flex: none; height: 46px; background: #d9bfb1; border-radius: 0 5px 5px 0; transition: width .35s }
 #race b { margin-right: -92px; white-space: nowrap; font: 600 20px var(--slab) }

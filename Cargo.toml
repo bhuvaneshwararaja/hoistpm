@@ -27,6 +27,12 @@ ignore = "0.4"
 indexmap = { version = "2", features = ["serde"] }
 indicatif = "0.17"
 libc = "0.2"
+# The last versions that support our minimum Rust version.
+oxc_allocator = "0.102"
+oxc_ast = "0.102"
+oxc_ast_visit = "0.102"
+oxc_parser = "0.102"
+oxc_span = "0.102"
 percent-encoding = "2"
 rayon = "1"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "http2", "gzip", "brotli", "stream", "charset"] }

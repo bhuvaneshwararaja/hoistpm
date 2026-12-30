@@ -182,6 +182,46 @@ Changing to 19.3.1 (breaking by semver):
 Shows what depends on a package before you change it. With a version, it also
 shows which dependents accept it and how its own dependencies differ.
 
+### hoistpm check
+
+```text
+$ hoistpm check
+Checked 214 packages and 86 source files.
+
+Missing or unsuitable dependencies (1)
+  old-widget@1.4.0 needs react@"^17" (peer), but gets react@18.3.1
+
+Imported, but not in package.json (1)
+  debug  in src/server.js:3 and 1 other place
+    works only because of express@4.21.0. To fix: hoistpm install debug@^2.6.9
+
+Worth a look: packages that see a different version than the code using them (1)
+  ui-kit@2.0.0 uses react@17.0.2 in node_modules/react
+    but web@1.0.0 uses react@18.3.1 in apps/web/node_modules/react
+```
+
+Finds what can break although the install succeeded. It changes nothing, runs no
+project code and needs no network. It works on projects installed with npm or
+hoistpm, or on the lockfile if nothing is installed.
+
+- **Missing or unsuitable:** dependencies that are absent or outside the wanted
+  range, for example after `--legacy-peer-deps`. `npm ls` finds these too.
+- **Imported, but not in `package.json`:** packages your code can only load because
+  another package happens to need them. They can disappear with any update, and
+  pnpm does not make them available at all.
+- **Worth a look:** a package with a peer dependency expects to share it with the
+  code that uses it, but the two get different copies. With React, that causes
+  "Invalid hook call". No range is violated, so an install does not report it.
+
+The first two make the command exit with 1, so it can guard a build. The third
+does not, because it is often harmless, for example with build tools.
+
+It reads JavaScript, TypeScript, Vue, Svelte and Astro files, except those that
+Git ignores and folders with a named `package.json` that are not workspaces.
+Imports that are not in `node_modules`, such as aliases of a bundler, are not
+reported, and neither is a `require` inside `try`. For unused dependencies and
+exports, use a tool such as [Knip](https://knip.dev).
+
 ### hoistpm graph
 
 ```sh

@@ -21,7 +21,7 @@ mod tree;
 
 pub use build::{resolve, Options};
 pub use lock::load_lock;
-pub use tree::Tree;
+pub use tree::{NodeId, Tree};
 
 use crate::manifest::{CodeError, Manifest, Spec};
 use std::path::Path;

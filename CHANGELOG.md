@@ -5,6 +5,12 @@ Changes that users will notice. The format follows
 [Semantic Versioning](https://semver.org/). Before 1.0, minor versions may
 contain breaking changes.
 
+## Unreleased
+
+- `hoistpm check` finds what can break although the install succeeded: imports that
+  are missing from `package.json`, missing or unsuitable dependencies, and
+  packages that see a different version of a peer dependency than their users.
+
 ## 0.1.1 - 2026-12-30
 
 - Add `THIRD-PARTY-NOTICES.md`, and correct the license named for Arborist: it is

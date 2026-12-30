@@ -207,3 +207,60 @@ fn failed_installs_leave_no_trace() {
     assert!(!s.exists("node_modules") && !s.exists("package-lock.json"));
     assert_eq!(s.json("package.json")["dependencies"], json!({"a": "1.0.0"}));
 }
+
+#[test]
+fn check_finds_undeclared_imports() {
+    let s = graph();
+    s.package(json!({"name": "proj", "version": "1.0.0", "dependencies": {"a": "1.0.0"}}));
+    s.run("install").ok();
+    s.write("src/ok.js", "import a from 'a'\nimport fs from 'fs'\nimport x from '@/x'\nimport y from 'not-installed'\n");
+    let r = s.run("check").ok();
+    assert!(r.out.contains("Checked 2 packages and 1 source file.") && r.out.contains("No problems found."), "{}", r.out);
+
+    // `b` is only there because `a` needs it.
+    s.write("src/bad.ts", "// import 'a'\nconst b = require('b')\n");
+    s.write(".gitignore", "/out\n");
+    s.write("out/bundle.js", "require('b')");
+    s.write("example/package.json", r#"{"name": "example"}"#);
+    s.write("example/index.js", "require('b')");
+    s.write("src/broken.js", "const = {{{");
+    let r = s.run("check --json");
+    let v = r.json();
+    assert_eq!((r.code, &v["ok"], &v["unreadable"]), (1, &json!(false), &json!(["src/broken.js"])));
+    assert_eq!(v["undeclared"], json!([{"package": "b", "project": "", "installedFor": "a@1.0.0", "uses": ["src/bad.ts:2"]}]));
+    let r = s.run("check");
+    assert!(r.out.contains("hoistpm install b@^1.0.5"), "{}", r.out);
+    s.run("install b@^1.0.5").ok();
+    s.run("check").ok();
+}
+
+#[test]
+fn check_finds_unmet_and_mixed_peers() {
+    let s = Sandbox::new();
+    s.registry.add("react@17.0.0", json!({})).add("react@18.0.0", json!({}));
+    s.registry.add("ui@1.0.0", json!({"peerDependencies": {"react": ">=17"}}));
+    s.registry.add("old@1.0.0", json!({"peerDependencies": {"react": "^17"}}));
+    s.package(json!({"name": "proj", "version": "1.0.0", "workspaces": ["apps/*"], "dependencies": {"react": "17.0.0"}}));
+    s.write("apps/web/package.json", r#"{"name": "web", "version": "1.0.0", "dependencies": {"react": "18.0.0", "ui": "1.0.0"}}"#);
+    s.write("apps/web/index.js", "import 'react'; import 'ui'");
+    s.run("install").ok();
+    // Every range is satisfied, so this is no error, but `ui` and `web` do not share React.
+    let v = s.run("check --json").ok().json();
+    assert_eq!(
+        v["mixed"],
+        json!([{"package": "ui@1.0.0", "peer": "react", "uses": "react@17.0.0 in node_modules/react",
+            "conflictsWith": [{"package": "web@1.0.0", "uses": "react@18.0.0 in apps/web/node_modules/react"}]}])
+    );
+
+    std::fs::remove_dir_all(s.path("apps")).unwrap();
+    s.package(json!({"name": "proj", "version": "1.0.0", "dependencies": {"react": "18.0.0", "old": "1.0.0"}}));
+    s.run("install --legacy-peer-deps").ok();
+    let r = s.run("check --json");
+    assert_eq!((r.code, r.json()["unmet"].clone()), (1, json!([{"from": "old@1.0.0", "name": "react", "spec": "^17", "peer": true, "found": "react@18.0.0"}])));
+    // The lockfile alone is enough.
+    std::fs::remove_dir_all(s.path("node_modules")).unwrap();
+    let r = s.run("check --json");
+    assert_eq!((r.code, r.json()["installed"].clone()), (1, json!(false)));
+    std::fs::remove_file(s.path("package-lock.json")).unwrap();
+    s.run("check").fails("Nothing to check");
+}

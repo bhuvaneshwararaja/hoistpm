@@ -69,13 +69,16 @@ Changing to 19.3.1 (breaking by semver):
   rejects react-dom@18.3.1 (peer react@"^18.3.1")
 ```
 
+`hoistpm check` finds imports that are missing from `package.json`, unmet peer
+dependencies, and libraries that get a different React than your app.
+
 ## Commands
 
 | For | Commands |
 |---|---|
 | Dependencies | `install`, `ci`, `uninstall`, `update`, `dedupe`, `prune`, `rebuild` |
 | Running code | `run`, `test`, `start`, `stop`, `restart`, `exec`, `init` |
-| Understanding a project | `ls`, `why`, `impact`, `graph`, `outdated`, `view`, `workspaces`, `fund` |
+| Understanding a project | `ls`, `why`, `check`, `impact`, `graph`, `outdated`, `view`, `workspaces`, `fund` |
 | Security | `audit`, `audit fix`, `licenses`, `sbom`, `policy`, `approve-scripts` |
 | Publishing | `version`, `pack`, `publish`, `dist-tag`, `login`, `logout`, `whoami` |
 | Maintenance | `cache`, `config`, `ping`, `root`, `prefix` |

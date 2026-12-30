@@ -14,6 +14,7 @@ mod config;
 mod extractor;
 mod fetcher;
 mod flags;
+mod imports;
 mod installer;
 mod integrity;
 mod lifecycle;
@@ -108,6 +109,8 @@ enum Cmd {
     Graph(Rest),
     /// Show what depends on a package and would be affected by changing it
     Impact(Rest),
+    /// Find what can break although the install succeeded
+    Check(Rest),
     /// Summarize licenses and check them against the policy
     Licenses(Rest),
     /// Generate a software bill of materials (--sbom-format=cyclonedx|spdx)
@@ -326,6 +329,7 @@ async fn dispatch(ctx: &Arc<Ctx>, c: Cmd) -> Result<(Value, i32)> {
             need(&r.args, "impact <package>[@version]")?;
             ok(core::impact(ctx, &r.args[0]).await?)
         }
+        Cmd::Check(_) => graded(core::check(ctx)?),
         Cmd::Licenses(_) => graded(core::licenses(ctx)?),
         Cmd::Sbom(_) => ok(core::sbom(ctx)?),
         Cmd::Policy(_) => graded(core::policy(ctx)?),

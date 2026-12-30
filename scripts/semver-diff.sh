@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 # npm 11's semver is the reference; older ones treat `<0.0.0-0` differently.
 if [ -z "${SEMVER:-}" ]; then
-  SEMVER=$(ls -d "$(npm root -g)/npm/node_modules/semver" "$HOME"/.nvm/versions/node/*/lib/node_modules/npm/node_modules/semver 2>/dev/null |
+  SEMVER=$({ ls -d "$(npm root -g)/npm/node_modules/semver" "$HOME"/.nvm/versions/node/*/lib/node_modules/npm/node_modules/semver 2>/dev/null || true; } |
     while read -r d; do echo "$(sed -n 's/.*"version": "\(.*\)".*/\1/p' "$d/package.json" | head -1) $d"; done | sort -V | tail -1 | cut -d' ' -f2)
 fi
 echo "reference: $SEMVER"

@@ -65,8 +65,11 @@ fn audit_and_fix() {
 #[test]
 fn scripts() {
     let s = Sandbox::new();
+    // Scripts run in the shell of the system, as with npm.
+    let var = |n: &str| if cfg!(windows) { format!("%{n}%") } else { format!("${n}") };
+    let build = format!("echo two {} {}", var("npm_package_version"), var("npm_package_config_port"));
     s.package(json!({"name": "proj", "version": "3.2.1", "config": {"port": "80"}, "scripts": {
-        "prebuild": "echo one", "build": "echo two $npm_package_version $npm_package_config_port", "postbuild": "echo three",
+        "prebuild": "echo one", "build": build, "postbuild": "echo three",
         "bad": "exit 7", "test": "echo tested"}}));
     let o = s.run("run build -- a 'b").ok().out;
     let at = |t: &str| o.find(t).unwrap_or_else(|| panic!("{t} in {o}"));

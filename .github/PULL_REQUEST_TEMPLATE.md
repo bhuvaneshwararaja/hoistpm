@@ -9,6 +9,6 @@
 ## Checklist
 
 - [ ] A test fails without this change
-- [ ] `cargo clippy --workspace --all-targets -- -D warnings` and `cargo test --workspace` pass
+- [ ] `cargo clippy --all-targets -- -D warnings` and `cargo test` pass
 - [ ] Compared with npm 11, if resolution or lockfiles changed
 - [ ] Documentation and `CHANGELOG.md` updated, if users will notice

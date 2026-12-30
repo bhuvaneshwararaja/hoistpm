@@ -678,266 +678,34 @@ name = "hoistpm"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "base64 0.22.1",
+ "bytes",
  "clap",
- "hoistpm-config",
- "hoistpm-core",
- "hoistpm-manifest",
- "hoistpm-telemetry",
- "mimalloc",
- "serde_json",
- "tokio",
-]
-
-[[package]]
-name = "hoistpm-cache"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "hex",
- "hoistpm-integrity",
- "hoistpm-manifest",
- "rayon",
- "serde",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
-name = "hoistpm-config"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "hoistpm-manifest",
- "serde_json",
- "tempfile",
- "url",
-]
-
-[[package]]
-name = "hoistpm-core"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "base64 0.22.1",
  "dashmap",
+ "flate2",
  "futures",
- "hoistpm-cache",
- "hoistpm-config",
- "hoistpm-extractor",
- "hoistpm-fetcher",
- "hoistpm-installer",
- "hoistpm-integrity",
- "hoistpm-lifecycle",
- "hoistpm-lockfile",
- "hoistpm-manifest",
- "hoistpm-registry",
- "hoistpm-resolver",
- "hoistpm-security",
- "hoistpm-semver",
- "hoistpm-telemetry",
- "hoistpm-workspace",
+ "globset",
+ "hex",
+ "ignore",
  "indexmap",
  "indicatif",
- "rustc-hash",
- "serde_json",
- "tempfile",
- "tokio",
- "tracing",
- "url",
-]
-
-[[package]]
-name = "hoistpm-extractor"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "flate2",
- "hex",
- "hoistpm-cache",
- "hoistpm-integrity",
- "hoistpm-manifest",
- "ignore",
- "serde_json",
- "sha2",
- "tar",
- "tempfile",
- "tracing",
-]
-
-[[package]]
-name = "hoistpm-fetcher"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "bytes",
- "dashmap",
- "hoistpm-cache",
- "hoistpm-config",
- "hoistpm-extractor",
- "hoistpm-integrity",
- "hoistpm-manifest",
- "hoistpm-registry",
- "hoistpm-semver",
- "hoistpm-telemetry",
- "serde_json",
- "tempfile",
- "tokio",
- "tracing",
- "url",
-]
-
-[[package]]
-name = "hoistpm-installer"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "hoistpm-lockfile",
- "hoistpm-manifest",
- "hoistpm-telemetry",
  "libc",
+ "mimalloc",
+ "percent-encoding",
  "rayon",
- "rustc-hash",
- "serde_json",
- "tracing",
-]
-
-[[package]]
-name = "hoistpm-integration"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "flate2",
- "hoistpm-integrity",
- "serde_json",
- "tar",
- "tempfile",
-]
-
-[[package]]
-name = "hoistpm-integrity"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "hex",
- "hoistpm-manifest",
- "sha1",
- "sha2",
-]
-
-[[package]]
-name = "hoistpm-lifecycle"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "hoistpm-config",
- "hoistpm-manifest",
- "libc",
- "serde_json",
- "tempfile",
- "tracing",
-]
-
-[[package]]
-name = "hoistpm-lockfile"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "hoistpm-manifest",
- "indexmap",
- "serde_json",
-]
-
-[[package]]
-name = "hoistpm-manifest"
-version = "0.1.0"
-dependencies = [
- "hoistpm-semver",
- "indexmap",
- "percent-encoding",
- "serde_json",
- "tempfile",
- "thiserror",
-]
-
-[[package]]
-name = "hoistpm-registry"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "base64 0.22.1",
- "bytes",
- "dashmap",
- "flate2",
- "hoistpm-cache",
- "hoistpm-config",
- "hoistpm-manifest",
- "hoistpm-semver",
- "hoistpm-telemetry",
- "indexmap",
- "percent-encoding",
  "reqwest",
  "rustc-hash",
  "serde",
  "serde_json",
+ "sha1",
+ "sha2",
+ "tar",
+ "tempfile",
+ "thiserror",
  "tokio",
  "tracing",
- "url",
-]
-
-[[package]]
-name = "hoistpm-resolver"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "hoistpm-lockfile",
- "hoistpm-manifest",
- "hoistpm-semver",
- "hoistpm-workspace",
- "indexmap",
- "rustc-hash",
- "serde_json",
- "tracing",
-]
-
-[[package]]
-name = "hoistpm-security"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "globset",
- "hex",
- "hoistpm-lockfile",
- "hoistpm-manifest",
- "hoistpm-semver",
- "indexmap",
- "serde",
- "serde_json",
- "sha1",
-]
-
-[[package]]
-name = "hoistpm-semver"
-version = "0.1.0"
-
-[[package]]
-name = "hoistpm-telemetry"
-version = "0.1.0"
-dependencies = [
- "serde_json",
- "tracing",
  "tracing-subscriber",
-]
-
-[[package]]
-name = "hoistpm-workspace"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "globset",
- "hoistpm-manifest",
- "indexmap",
- "serde_json",
- "tempfile",
+ "url",
 ]
 
 [[package]]

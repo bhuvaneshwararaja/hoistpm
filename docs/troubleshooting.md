@@ -64,6 +64,6 @@ lockfiles, after removing anything private.
 
 ```sh
 hoistpm install --timing                      # where the time goes
-hoistpm install --loglevel verbose            # requests and decisions
-HOISTPM_LOG=hoistpm_resolver=debug hoistpm install  # one component
+hoistpm install --loglevel verbose            # scripts, retries and warnings
+HOISTPM_LOG=hoistpm::resolver=trace hoistpm install  # one component
 ```

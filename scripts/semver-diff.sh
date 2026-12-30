@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Differential test: hoistpm-semver against npm's `semver` module.
+# Differential test: src/semver.rs against npm's `semver` module.
 # usage: semver-diff.sh [cases]    SEMVER=<dir> compares with another copy
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -36,10 +36,10 @@ for (let i = 0; i < N; i++) {
 fs.writeFileSync(process.argv[3] + '/in', inp.join('\n') + '\n'); fs.writeFileSync(process.argv[3] + '/exp', exp.join('\n') + '\n')
 J
 N="${1:-50000}"; SHARDS=4 # shards are independent and run in parallel
-cargo build -q -p hoistpm-semver --example oracle
+cargo build -q --release --example oracle
 for i in $(seq $SHARDS); do (
   mkdir "$W/$i"; node "$W/gen.js" "$SEMVER" "$W/$i" "$N" "$((i * 7919 + ${SEED:-0}))"
-  target/debug/examples/oracle < "$W/$i/in" > "$W/$i/out"
+  target/release/examples/oracle < "$W/$i/in" > "$W/$i/out"
   paste -d'|' "$W/$i/in" "$W/$i/exp" "$W/$i/out" | awk -F'|' '$(NF-1)!=$NF' > "$W/$i/bad"
 ) & done; wait
 cat "$W"/*/bad > "$W/bad"

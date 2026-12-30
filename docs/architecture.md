@@ -1,27 +1,27 @@
 # Architecture
 
-hoistpm is one binary, `hoistpm`, built from a Cargo workspace. Each crate has one job
-and depends only on crates listed above it.
+hoistpm is one crate with one binary. Each module in `src/` has one job and uses
+only modules listed above it.
 
-| Crate | Responsibility |
+| Module | Responsibility |
 |---|---|
-| `hoistpm-semver` | npm's version and range semantics |
-| `hoistpm-manifest` | `package.json`, dependency specifiers, platform checks, JSON formatting |
-| `hoistpm-integrity` | Subresource Integrity hashes |
-| `hoistpm-telemetry` | stage timings, counters, logging, OTLP export |
-| `hoistpm-config` | `.npmrc` files, environment, command-line options, credentials |
-| `hoistpm-cache` | content-addressed package store and registry metadata cache |
-| `hoistpm-extractor` | tarball extraction into the store, and packing |
-| `hoistpm-workspace` | workspace discovery and selection |
-| `hoistpm-lockfile` | `package-lock.json` v1, v2 and v3 |
-| `hoistpm-resolver` | the dependency tree |
-| `hoistpm-registry` | HTTP client, packuments, version picking |
-| `hoistpm-fetcher` | registry, URL, file and git packages into the store |
-| `hoistpm-installer` | store to `node_modules`, incremental diffs, `.bin` |
-| `hoistpm-lifecycle` | running scripts with npm's environment |
-| `hoistpm-security` | policies, script approval, advisories, licenses, SBOMs |
-| `hoistpm-core` | the commands |
-| `hoistpm` | argument parsing and output |
+| `semver` | npm's version and range semantics |
+| `manifest` | `package.json`, dependency specifiers, platform checks, JSON formatting |
+| `integrity` | Subresource Integrity hashes |
+| `telemetry` | stage timings, counters, logging, OTLP export |
+| `config` | `.npmrc` files, environment, command-line options, credentials |
+| `cache` | content-addressed package store and registry metadata cache |
+| `extractor` | tarball extraction into the store, and packing |
+| `workspace` | workspace discovery and selection |
+| `lockfile` | `package-lock.json` v1, v2 and v3 |
+| `resolver` | the dependency tree |
+| `registry` | HTTP client, packuments, version picking |
+| `fetcher` | registry, URL, file and git packages into the store |
+| `installer` | store to `node_modules`, incremental diffs, `.bin` |
+| `lifecycle` | running scripts with npm's environment |
+| `security` | policies, script approval, advisories, licenses, SBOMs |
+| `commands` | what each command does |
+| `main`, `flags` | argument parsing and output |
 
 ## An install, step by step
 
@@ -44,7 +44,7 @@ and depends only on crates listed above it.
 
 ## Resolver
 
-`hoistpm-resolver` is a Rust implementation of the algorithm in npm's
+The `resolver` module is a Rust implementation of the algorithm in npm's
 [Arborist](https://github.com/npm/cli/tree/latest/workspaces/arborist)
 (Artistic License 2.0). Where a package lands in `node_modules` is behaviour
 programs depend on, so the goal is the same tree, not merely a valid one.
@@ -82,7 +82,7 @@ that choice has not been measured.
 
 | Suggested | Used | Reason |
 |---|---|---|
-| `node-semver` crate | `hoistpm-semver` | Must match npm in every corner case; verified against npm's own implementation with random input |
+| `node-semver` crate | `semver` | Must match npm in every corner case; verified against npm's own implementation with random input |
 | `redb` or SQLite | plain files, atomic renames | `redb` lets only one process open the database, which breaks concurrent installs sharing a cache. Every lookup is by key, so SQLite would add a C library without a benefit |
-| `ssri` | `hoistpm-integrity` | About 100 lines |
+| `ssri` | `integrity` | About 100 lines |
 | `petgraph` | arenas in the resolver | The tree is edited constantly and needs npm-specific indexes |

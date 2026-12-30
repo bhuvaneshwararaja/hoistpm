@@ -1,35 +1,20 @@
-[workspace]
-resolver = "2"
-members = ["crates/*", "tests/integration"]
-
-[workspace.package]
+[package]
+name = "hoistpm"
 version = "0.1.0"
 edition = "2021"
+rust-version = "1.89"
+description = "A fast, npm-compatible package manager for Node.js projects"
 license = "MIT"
 repository = "https://github.com/bhuvaneshwararaja/hoistpm"
 homepage = "https://bhuvaneshwararaja.github.io/hoistpm/"
-rust-version = "1.89"
+readme = "README.md"
+keywords = ["npm", "package-manager", "node", "javascript", "cli"]
+categories = ["command-line-utilities", "development-tools"]
+# What goes to crates.io. Tests and documentation stay in the repository.
+include = ["/src", "/README.md", "/CHANGELOG.md", "/LICENSE"]
 
-[workspace.dependencies]
-hoistpm-semver = { version = "0.1.0", path = "crates/hoistpm-semver" }
-hoistpm-manifest = { version = "0.1.0", path = "crates/hoistpm-manifest" }
-hoistpm-config = { version = "0.1.0", path = "crates/hoistpm-config" }
-hoistpm-integrity = { version = "0.1.0", path = "crates/hoistpm-integrity" }
-hoistpm-cache = { version = "0.1.0", path = "crates/hoistpm-cache" }
-hoistpm-registry = { version = "0.1.0", path = "crates/hoistpm-registry" }
-hoistpm-fetcher = { version = "0.1.0", path = "crates/hoistpm-fetcher" }
-hoistpm-extractor = { version = "0.1.0", path = "crates/hoistpm-extractor" }
-hoistpm-lockfile = { version = "0.1.0", path = "crates/hoistpm-lockfile" }
-hoistpm-resolver = { version = "0.1.0", path = "crates/hoistpm-resolver" }
-hoistpm-workspace = { version = "0.1.0", path = "crates/hoistpm-workspace" }
-hoistpm-security = { version = "0.1.0", path = "crates/hoistpm-security" }
-hoistpm-lifecycle = { version = "0.1.0", path = "crates/hoistpm-lifecycle" }
-hoistpm-installer = { version = "0.1.0", path = "crates/hoistpm-installer" }
-hoistpm-telemetry = { version = "0.1.0", path = "crates/hoistpm-telemetry" }
-hoistpm-core = { version = "0.1.0", path = "crates/hoistpm-core" }
-
+[dependencies]
 anyhow = "1"
-thiserror = "2"
 base64 = "0.22"
 bytes = "1"
 clap = { version = "4", features = ["derive"] }
@@ -42,7 +27,6 @@ ignore = "0.4"
 indexmap = { version = "2", features = ["serde"] }
 indicatif = "0.17"
 libc = "0.2"
-mimalloc = { version = "0.1", default-features = false }
 percent-encoding = "2"
 rayon = "1"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "http2", "gzip", "brotli", "stream", "charset"] }
@@ -53,10 +37,14 @@ sha1 = { version = "0.10" }
 sha2 = { version = "0.10" }
 tar = { version = "0.4", default-features = false }
 tempfile = "3"
+thiserror = "2"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "fs", "process", "io-util", "net", "signal"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 url = "2"
+
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+mimalloc = { version = "0.1", default-features = false }
 
 [profile.release]
 opt-level = 3

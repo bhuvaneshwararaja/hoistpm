@@ -80,7 +80,7 @@ line in `~/.npmrc`.
 |---|---|
 | `npm_config_<setting>` | Any setting, with `_` for `-` |
 | `HOISTPM_CACHE` | Location of the package store |
-| `HOISTPM_LOG` | Log filter, for example `hoistpm_resolver=debug` |
+| `HOISTPM_LOG` | Log filter, for example `hoistpm::resolver=trace` |
 | `CI` | Turns off questions and progress bars |
 | `SOURCE_DATE_EPOCH` | Timestamp for reproducible SBOMs |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | Send a trace of each command to this collector |

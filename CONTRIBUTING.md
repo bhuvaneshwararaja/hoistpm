@@ -18,7 +18,7 @@ You need Rust 1.89 or newer, a C compiler and Node.js.
 
 ```sh
 cargo build
-cargo test --workspace
+cargo test
 ```
 
 The tests start their own registry and need no network. To try your build on a
@@ -29,13 +29,13 @@ HOISTPM_CACHE=/tmp/hoistpm-dev <path to hoistpm>/target/debug/hoistpm install
 ```
 
 [Architecture](docs/architecture.md) explains how an install works and which
-crate does what.
+module does what.
 
 ## Before you open a pull request
 
 ```sh
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
+cargo clippy --all-targets -- -D warnings
+cargo test
 ```
 
 If you changed how versions or trees are resolved, also compare with npm. These
@@ -54,9 +54,9 @@ before and after.
 
 ## Releasing
 
-Maintainers only. Raise `version` in `Cargo.toml`, both in `[workspace.package]`
-and for the `hoistpm-*` dependencies, date the section in `CHANGELOG.md`, commit,
-and run `scripts/publish.sh`. A published version cannot be replaced.
+Maintainers only. Raise `version` in `Cargo.toml`, date the section in
+`CHANGELOG.md`, commit, and run `cargo publish`. A published version cannot be
+replaced.
 
 ## Guidelines
 

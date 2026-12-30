@@ -23,8 +23,8 @@ jobs:
         with:
           node-version: 24
       - run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable
-      - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo test --workspace --no-fail-fast
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test --no-fail-fast
   compatibility:
     runs-on: ubuntu-latest
     steps:

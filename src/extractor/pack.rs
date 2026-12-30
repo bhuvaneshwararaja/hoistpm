@@ -38,7 +38,7 @@ pub fn pack(dir: &Path) -> Result<Packed> {
     let raw = Manifest::read_value(dir)?;
     let m = Manifest::from_value(&raw);
     let (Some(name), Some(version)) = (&m.name, &m.version) else {
-        fail!("EINVALIDPACKAGE", "Invalid package, must have name and version");
+        fail!("EINVALIDPACKAGE", "package.json needs a name and a version");
     };
     let mut files = BTreeSet::new();
     let allow = raw.get("files").and_then(Value::as_array).map(|a| {

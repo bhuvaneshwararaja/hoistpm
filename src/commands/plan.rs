@@ -65,7 +65,7 @@ fn run(ctx: &Ctx, source: Arc<Source>, i: Input, platform: Platform, handle: Han
     if i.frozen {
         let bad = t.problems();
         if !bad.is_empty() {
-            fail!("EUSAGE", "`hoistpm ci` can only install packages when your package.json and package-lock.json are in sync. Please update your lock file with `hoistpm install` before continuing.\n\n{}", bad.join("\n"));
+            fail!("EUSAGE", "package.json and the lockfile do not match, and `hoistpm ci` never changes the lockfile. Run `hoistpm install` to update it.\n\n{}", bad.join("\n"));
         }
     }
 

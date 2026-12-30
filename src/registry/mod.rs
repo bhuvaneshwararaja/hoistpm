@@ -338,7 +338,7 @@ impl Client {
         let otp = res.headers().get("www-authenticate").is_some_and(|v| v.to_str().is_ok_and(|v| v.to_lowercase().contains("otp")));
         let (s, b) = (res.status(), res.bytes().await?);
         if s == StatusCode::UNAUTHORIZED && otp {
-            fail!("EOTP", "This operation requires a one-time password. Retry with --otp=<code>.");
+            fail!("EOTP", "The registry asks for a one-time password. Repeat the command with --otp=<code>.");
         }
         check_status(s, &url, path, &b)?;
         if b.iter().all(u8::is_ascii_whitespace) {

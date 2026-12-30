@@ -107,9 +107,11 @@ Report vulnerabilities
 
 ## Credits and license
 
-The resolver implements the algorithm of
+The resolver follows the algorithm of
 [Arborist](https://github.com/npm/cli/tree/latest/workspaces/arborist), npm's
-dependency tree library, which is licensed under the Artistic License 2.0.
+dependency tree library, and other parts follow npm's smaller libraries. They
+are available under the ISC license; see
+[THIRD-PARTY-NOTICES.md](https://github.com/bhuvaneshwararaja/hoistpm/blob/main/THIRD-PARTY-NOTICES.md).
 
 hoistpm is available under the
 [MIT license](https://github.com/bhuvaneshwararaja/hoistpm/blob/main/LICENSE). It

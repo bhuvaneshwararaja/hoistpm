@@ -59,7 +59,7 @@ fn ci_is_strict_and_clean() {
     assert!(!s.exists("node_modules/tool/junk") && !s.exists("node_modules/stray"));
     assert_eq!(s.read("package-lock.json"), lock);
     s.package(json!({"name": "proj", "version": "1.0.0", "dependencies": {"tool": "^2"}}));
-    s.run("ci").fails("in sync");
+    s.run("ci").fails("do not match");
 }
 
 #[test]

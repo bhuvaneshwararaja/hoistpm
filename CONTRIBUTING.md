@@ -67,7 +67,10 @@ replaced.
 - **Treat packages, lockfiles and registry responses as hostile.** They must not
   be able to write outside the project, run code without permission or see
   credentials meant for someone else.
-- **Errors say what to do next** and use npm's code if it has one.
+- **Errors say what to do next** and use npm's code if it has one, in our own words.
+- **Do not copy from the npm command itself** (`lib` and `docs` in `npm/cli`). It is
+  under the Artistic License 2.0. Its libraries, such as Arborist, are under the ISC
+  license: name those you follow in `THIRD-PARTY-NOTICES.md`.
 - **Comments explain why**, not what. Plain, short sentences.
 - **New dependencies need a reason** in the pull request.
 - **Documentation is part of the change.** Edit the Markdown files in `docs`; the

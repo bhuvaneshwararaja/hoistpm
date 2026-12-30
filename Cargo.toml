@@ -1,6 +1,6 @@
 [package]
 name = "hoistpm"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 rust-version = "1.89"
 description = "A fast, npm-compatible package manager for Node.js projects"
@@ -11,7 +11,7 @@ readme = "README.md"
 keywords = ["npm", "package-manager", "node", "javascript", "cli"]
 categories = ["command-line-utilities", "development-tools"]
 # What goes to crates.io. Tests and documentation stay in the repository.
-include = ["/src", "/README.md", "/CHANGELOG.md", "/LICENSE"]
+include = ["/src", "/README.md", "/CHANGELOG.md", "/LICENSE", "/THIRD-PARTY-NOTICES.md"]
 
 [dependencies]
 anyhow = "1"

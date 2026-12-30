@@ -168,7 +168,7 @@ fn config_and_cache() {
     s.run("config set save-exact true").ok();
     assert_eq!(s.run("config get save-exact").ok().out.trim(), "true");
     s.run("config set //r.example/:_authToken abc").ok();
-    s.run("config get //r.example/:_authToken").fails("protected");
+    s.run("config get //r.example/:_authToken").fails("is not shown");
     assert!(!s.run("config list").ok().out.contains("abc"));
     s.run("install b").ok();
     assert_eq!(s.json("package.json")["dependencies"]["b"], "2.0.0");

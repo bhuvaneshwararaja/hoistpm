@@ -86,7 +86,7 @@ pub async fn publish(ctx: &Arc<Ctx>, args: &[String]) -> Result<Value> {
             if many {
                 continue;
             }
-            fail!("EPRIVATE", "This package has been marked as private\nRemove the 'private' field from the package.json to publish it.");
+            fail!("EPRIVATE", "package.json says \"private\": true. Remove it if this package is meant to be public.");
         }
         let name = m.name.clone().context("package.json has no name")?;
         if !is_tar {
@@ -103,16 +103,16 @@ pub async fn publish(ctx: &Arc<Ctx>, args: &[String]) -> Result<Value> {
         let tag = ctx.cfg.get("tag").map(String::from).or_else(|| pc("tag"));
         let pre = crate::semver::Version::parse(&version).is_some_and(|v| v.is_prerelease());
         if pre && tag.is_none() {
-            fail!("EUSAGE", "You must specify a tag using --tag when publishing a prerelease version.");
+            fail!("EUSAGE", "A prerelease needs a tag, so that it does not become the default version. Add for example --tag=next.");
         }
         let tag = tag.unwrap_or_else(|| "latest".into());
         if crate::semver::Range::parse_loose(&tag).is_some() {
-            fail!("EUSAGE", "Tag name must not be a valid SemVer range: {tag}");
+            fail!("EUSAGE", "{tag} cannot be a tag, because it is also a version range");
         }
         let access = ctx.cfg.get("access").map(String::from).or_else(|| pc("access"));
         if !ctx.cfg.flag("dry-run") {
             if ctx.cfg.auth_for(&registry).is_none() {
-                fail!("ENEEDAUTH", "This command requires you to be logged in to {registry}\nYou need to authorize this machine using `hoistpm login`");
+                fail!("ENEEDAUTH", "Not logged in to {registry}. Run `hoistpm login` first.");
             }
             let base = name.rsplit('/').next().unwrap();
             let file = format!("{name}-{version}.tgz");
@@ -201,7 +201,7 @@ pub async fn dist_tag(ctx: &Arc<Ctx>, args: &[String]) -> Result<Value> {
 pub async fn whoami(ctx: &Arc<Ctx>) -> Result<Value> {
     let reg = ctx.cfg.registry();
     if ctx.cfg.auth_for(&reg).is_none() {
-        fail!("ENEEDAUTH", "This command requires you to be logged in to {reg}");
+        fail!("ENEEDAUTH", "Not logged in to {reg}. Run `hoistpm login` first.");
     }
     let v = ctx.client.api(Method::GET, &reg, "-/whoami", None).await?;
     let u = v.get("username").cloned().unwrap_or(Value::Null);

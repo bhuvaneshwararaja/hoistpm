@@ -88,7 +88,7 @@ enum Cmd {
     Stop(Rest),
     /// Run the restart script
     Restart(Rest),
-    /// Run a command from a local or remote package
+    /// Run the command of a package, downloading it if needed
     #[command(visible_alias = "x")]
     Exec(Rest),
     /// Create a package.json, or run an initializer

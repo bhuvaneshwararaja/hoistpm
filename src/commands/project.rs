@@ -325,7 +325,7 @@ pub fn config_cmd(ctx: &Ctx, args: &[String]) -> Result<Value> {
             let mut out = Map::new();
             for k in &args[1..] {
                 if secret(k) {
-                    fail!("EPROTECTED", "The {k} option is protected, and cannot be retrieved in this way");
+                    fail!("EPROTECTED", "{k} is a credential and is not shown");
                 }
                 let v = match k.as_str() {
                     "registry" => Some(cfg.registry()),

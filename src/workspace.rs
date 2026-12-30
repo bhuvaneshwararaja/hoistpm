@@ -54,7 +54,7 @@ pub fn discover(root: &Path, field: &Value) -> Result<Workspaces> {
         let manifest = Manifest::read(&path)?;
         let name = manifest.name.clone().unwrap_or_else(|| folder_name(&path));
         if let Some(o) = out.get(&name) {
-            fail!("EDUPLICATEWORKSPACE", "must not have multiple workspaces with the same name\npackage '{name}' has conflicts in: {}, {location}", o.location);
+            fail!("EDUPLICATEWORKSPACE", "two workspaces are named {name}: {} and {location}", o.location);
         }
         out.insert(name.clone(), Workspace { name, location, path, manifest });
     }

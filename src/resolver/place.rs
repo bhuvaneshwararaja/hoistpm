@@ -496,7 +496,7 @@ impl Tree {
             }
         }
         m += &format!(
-            "\nCould not resolve dependency:\n  {} {}@\"{}\" from {}\n\nFix the upstream dependency conflict, or retry\nthis command with --force or --legacy-peer-deps\nto accept an incorrect (and potentially broken) dependency resolution.",
+            "\nCould not resolve dependency:\n  {} {}@\"{}\" from {}\n\nChoose versions that fit together, or repeat the command with\n--legacy-peer-deps or --force to install them anyway. The result may not work.",
             edge.ty.as_str(), edge.name, edge.spec.raw, self.describe(edge.from)
         );
         CodeError::new("ERESOLVE", m)

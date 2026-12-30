@@ -2,7 +2,8 @@
 //!
 //! This follows the algorithm of npm's Arborist closely, because "where does a
 //! package end up in `node_modules`" is observable behaviour that applications
-//! depend on. In short:
+//! depend on. Arborist is copyright npm, Inc. and available under the ISC
+//! license; see THIRD-PARTY-NOTICES.md. In short:
 //!
 //! 1. Load the lockfile into a tree, or start from just the root package.
 //! 2. Visit nodes breadth-first. For each missing or invalid edge, load the

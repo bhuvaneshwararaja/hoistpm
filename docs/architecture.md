@@ -46,7 +46,7 @@ only modules listed above it.
 
 The `resolver` module is a Rust implementation of the algorithm in npm's
 [Arborist](https://github.com/npm/cli/tree/latest/workspaces/arborist)
-(Artistic License 2.0). Where a package lands in `node_modules` is behaviour
+(ISC license). Where a package lands in `node_modules` is behaviour
 programs depend on, so the goal is the same tree, not merely a valid one.
 
 Nodes and edges live in arenas and refer to each other by index. For each unmet

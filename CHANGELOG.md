@@ -5,6 +5,12 @@ Changes that users will notice. The format follows
 [Semantic Versioning](https://semver.org/). Before 1.0, minor versions may
 contain breaking changes.
 
+## 0.1.1 - 2026-12-30
+
+- Add `THIRD-PARTY-NOTICES.md`, and correct the license named for Arborist: it is
+  ISC, not the Artistic License 2.0.
+- Clearer error messages, in our own words.
+
 ## 0.1.0 - 2026-12-30
 
 The first version.

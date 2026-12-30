@@ -48,7 +48,7 @@ pub async fn install(ctx: &Arc<Ctx>, mut args: InstallArgs) -> Result<Value> {
         cfg.root.clone()
     };
     if global && args.frozen {
-        fail!("EUSAGE", "`hoistpm ci` does not work for global packages");
+        fail!("EUSAGE", "`hoistpm ci` installs a project, so it cannot be used with --global");
     }
     if global && !args.rm.is_empty() {
         return uninstall_global(ctx, &root, &args.rm);
@@ -90,7 +90,7 @@ pub async fn install(ctx: &Arc<Ctx>, mut args: InstallArgs) -> Result<Value> {
     let lock_path = Lockfile::path(&root);
     let on_disk = if use_lock { Lockfile::load(&lock_path)? } else { None };
     if args.frozen && on_disk.is_none() {
-        fail!("EUSAGE", "The `hoistpm ci` command can only install with an existing package-lock.json or npm-shrinkwrap.json with lockfileVersion >= 1. Run an install with hoistpm to generate one.");
+        fail!("EUSAGE", "`hoistpm ci` needs a package-lock.json or npm-shrinkwrap.json. Run `hoistpm install` to create one.");
     }
     let fresh = matches!(&args.update, Some(n) if n.is_empty());
     let base = match &on_disk {

@@ -53,7 +53,7 @@ ${crates()}
 <p><a href="compatibility.html">How it is checked, and what differs</a></p></div>
 <dl>
 <div><dt>18 of 18</dt><dd>projects end like npm: 16 identical lockfiles, and 2 refused with the same error</dd></div>
-<div><dt>40,963</dt><dd>installed files, permissions and links identical in React, Next.js and a monorepo</dd></div>
+<div><dt>40,921</dt><dd>installed files, permissions and links identical in React, Next.js and a monorepo</dd></div>
 <div><dt>200,000</dt><dd>random version ranges give the same answer as npm’s semver</dd></div>
 </dl>
 </section>

@@ -140,9 +140,9 @@ enum Cmd {
 fn main() {
     hoistpm_telemetry::start();
     let mut argv: Vec<String> = std::env::args().skip(1).collect();
-    // Invoked as `rnpx`.
+    // Invoked as `hoistx`.
     let me = std::env::args().next().unwrap_or_default();
-    if std::path::Path::new(&me).file_stem().is_some_and(|s| s == "rnpx") {
+    if std::path::Path::new(&me).file_stem().is_some_and(|s| s == "hoistx") {
         argv.insert(0, "exec".into());
     }
     let p = flags::parse(argv);

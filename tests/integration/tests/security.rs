@@ -71,7 +71,7 @@ fn scripted() -> Sandbox {
     let mark = |n: &str| format!("node -e \"require('fs').writeFileSync('ran-{n}', process.env.INIT_CWD)\"");
     s.registry
         .add("builds@1.0.0", json!({"scripts": {"preinstall": mark("pre"), "postinstall": mark("post")}}))
-        .add("breaks@1.0.0", json!({"scripts": {"install": "echo reason; exit 1"}}));
+        .add("breaks@1.0.0", json!({"scripts": {"install": "echo reason && exit 1"}}));
     s
 }
 

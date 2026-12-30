@@ -33,6 +33,8 @@ jobs:
         with:
           node-version: 24
       - run: rustup toolchain install stable --profile minimal && rustup default stable
+      # The version to compare with. Raise it together with docs/compatibility.md.
+      - run: npm install --global npm@11.21.3
       - run: cargo build --release
       - run: scripts/semver-diff.sh
       - run: tests/compatibility/run.sh

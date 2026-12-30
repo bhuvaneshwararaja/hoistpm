@@ -122,7 +122,7 @@ hoistpm exec --package=<package> -- <command>
 hoistpm exec -c '<shell command>'
 ```
 
-Alias: `x`, or `rnpx`. Uses the command in `node_modules` if there is one.
+Alias: `x`, or `hoistx`. Uses the command in `node_modules` if there is one.
 Otherwise it asks, installs the package into the store and runs it from there.
 `--yes` answers the question, `--no-yes` refuses.
 

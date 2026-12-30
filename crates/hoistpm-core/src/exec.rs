@@ -1,4 +1,4 @@
-//! `hoistpm exec` (and `rnpx`).
+//! `hoistpm exec` (and `hoistx`).
 
 use crate::{install, Ctx, InstallArgs};
 use anyhow::{Context, Result};

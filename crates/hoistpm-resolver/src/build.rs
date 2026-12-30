@@ -7,7 +7,7 @@ use hoistpm_manifest::{collation_key, locale_cmp, CodeError, DepType, Platform, 
 use hoistpm_workspace::Workspaces;
 use rustc_hash::{FxHashMap, FxHashSet};
 use std::cmp::Reverse;
-use std::collections::BinaryHeap;
+use std::collections::{BinaryHeap, VecDeque};
 use std::path::Path;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -170,7 +170,8 @@ impl Builder<'_> {
             let vr = self.virtual_root(n, true);
             // Reuse what an earlier sibling already pulled in as a peer.
             let have = self.t.edge_named(vr, e.key).map(|x| self.t.edge(x)).filter(|x| self.t.valid(x)).and_then(|x| x.to);
-            let dep = match have.filter(|d| self.t.satisfied_by(&e, *d)) {
+            let have = have.filter(|d| self.t.satisfied_by(&e, *d));
+            let dep = match have.or_else(|| self.existing_peer(id)) {
                 Some(d) => d,
                 None => {
                     let mut required = FxHashSet::from_iter([n]);
@@ -212,6 +213,23 @@ impl Builder<'_> {
             }
         }
         Ok(())
+    }
+
+    /// A copy elsewhere in the tree that an optional peer dependency accepts.
+    /// Using it avoids adding a package that nobody asked for.
+    fn existing_peer(&self, id: EdgeId) -> Option<NodeId> {
+        let e = self.t.edge(id);
+        if e.ty != DepType::PeerOptional || self.explicit.contains(&id) || e.to.is_some_and(|t| self.o.wants_update(&self.t, t)) {
+            return None;
+        }
+        let mut queue: VecDeque<NodeId> = self.t.children(self.t.resolve_parent(e.from).unwrap_or(e.from)).collect();
+        while let Some(n) = queue.pop_front() {
+            if self.t.node(n).key == e.key && !self.t.node(n).in_bundle && self.t.satisfied_by(e, n) {
+                return Some(n);
+            }
+            queue.extend(self.t.children(n));
+        }
+        None
     }
 
     /// A stand-in for `n` whose children are candidate dependencies.
@@ -272,6 +290,11 @@ impl Builder<'_> {
             let conflict_ok = self.o.force || (!mine && !self.o.strict_peer_deps);
             if e.to.is_none() {
                 let Some(pe) = parent_edge else {
+                    // An optional peer matters only if the real tree has a copy
+                    // that does not fit: the set must then be nested.
+                    if e.ty == DepType::PeerOptional && self.t.resolve(src, e.key).is_none_or(|c| self.t.satisfied_by(&e, c)) {
+                        continue;
+                    }
                     self.node_from_edge(id, Some(parent), None, required)?;
                     continue;
                 };
@@ -279,9 +302,12 @@ impl Builder<'_> {
                 if self.t.valid(self.t.edge(id)) {
                     continue;
                 }
-                if conflict_ok || !required.contains(&dep) {
+                if conflict_ok || !required.contains(&dep) || self.failures.contains(&dep) {
                     self.t.edges[id as usize].peer_conflicted = true;
                     continue;
+                }
+                if self.t.node(node).parent.is_none() {
+                    break; // replaced by a compatible peer meanwhile
                 }
                 let e = self.t.edge(id);
                 return Err(self.t.eresolve(src, e, e.to));
@@ -294,7 +320,7 @@ impl Builder<'_> {
                 self.node_from_edge(id, Some(parent), None, required)?;
                 continue;
             }
-            if conflict_ok || !required.contains(&e.from) {
+            if conflict_ok || !required.contains(&e.from) || self.failures.contains(&current) {
                 continue;
             }
             return Err(self.t.eresolve(src, &e, Some(current)));

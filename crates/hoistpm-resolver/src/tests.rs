@@ -186,3 +186,16 @@ fn optional_peer_copies_are_kept_like_npm() {
     let more = m.run(deps(json!({"a": "1", "z": "1", "n": "1"})), Some(&l), Options::default()).unwrap();
     assert!(show(&more).contains("n@1.0.0"));
 }
+
+#[test]
+fn unused_optional_peers_do_not_push_a_package_down() {
+    // Since npm 11.21 nobody looks at `tn` here, whose own peer would conflict.
+    let optional = json!({"peerDependencies": {"tn": "1"}, "peerDependenciesMeta": {"tn": {"optional": true}}});
+    let pkgs = |more: &str| {
+        let tn = json!({"peerDependencies": {"ts": "1"}});
+        Mock::new(json!({"a@1.0.0": deps(json!({"cfg": "1"})), "cfg@1.0.0": optional, "tn@1.0.0": tn, more: {}, "ts@1.0.0": {}, "ts@2.0.0": {}}))
+    };
+    assert_eq!(pkgs("x@1.0.0").tree(deps(json!({"a": "1", "ts": "2"}))), "a@1.0.0 cfg@1.0.0 ts@2.0.0");
+    // A copy that does not fit is in use, so the whole group is nested.
+    assert_eq!(pkgs("tn@2.0.0").tree(deps(json!({"a": "1", "tn": "2", "ts": "2"}))), "a>cfg@1.0.0 a>tn@1.0.0 a>ts@1.0.0 a@1.0.0 tn@2.0.0 ts@2.0.0");
+}

@@ -6,12 +6,14 @@ hoistpm, see [Security](docs/security.md) in the documentation.
 ## Report a vulnerability
 
 Please do not open a public issue. On GitHub, go to the repository's **Security**
-tab and choose **Report a vulnerability**. Only the maintainers can read it.
+tab and choose **Report a vulnerability**. Only the maintainers can read it. If
+you cannot use GitHub, write to
+[bhuvaneshraja113@gmail.com](mailto:bhuvaneshraja113@gmail.com).
 
 Include the version (`hoistpm --version`), your system, what an attacker can do, and
 the steps or files that show it. Remove real tokens.
 
-You will get an answer there, and credit in the release notes if you want it.
+You will get an answer the same way, and credit in the release notes if you want it.
 Please give us time to publish a fix before you share details.
 
 ## What counts

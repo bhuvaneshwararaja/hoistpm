@@ -11,8 +11,8 @@ publishing someone's private information are not acceptable.
 
 ## Report a problem
 
-Contact a maintainer privately, through the contact details on their GitHub
-profile. If a maintainer is involved, choose another one, or
+Write to [bhuvaneshraja113@gmail.com](mailto:bhuvaneshraja113@gmail.com).
+If the report is about a maintainer, you can also
 [report it to GitHub](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam).
 
 Maintainers keep reports confidential. They may remove content, warn people, or

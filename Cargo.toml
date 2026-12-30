@@ -15,7 +15,7 @@ include = ["/src", "/README.md", "/CHANGELOG.md", "/LICENSE", "/THIRD-PARTY-NOTI
 
 [dependencies]
 anyhow = "1"
-base64 = "0.22"
+base64 = "0.23"
 bytes = "1"
 clap = { version = "4", features = ["derive"] }
 dashmap = "6"
@@ -25,22 +25,22 @@ globset = "0.4"
 hex = "0.4"
 ignore = "0.4"
 indexmap = { version = "2", features = ["serde"] }
-indicatif = "0.17"
+indicatif = "0.18"
 libc = "0.2"
 # The last versions that support our minimum Rust version.
-oxc_allocator = "0.102"
-oxc_ast = "0.102"
-oxc_ast_visit = "0.102"
-oxc_parser = "0.102"
-oxc_span = "0.102"
+oxc_allocator = "0.164"
+oxc_ast = "0.164"
+oxc_ast_visit = "0.164"
+oxc_parser = "0.164"
+oxc_span = "0.164"
 percent-encoding = "2"
 rayon = "1"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "http2", "gzip", "brotli", "stream", "charset"] }
 rustc-hash = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order", "raw_value"] }
-sha1 = { version = "0.10" }
-sha2 = { version = "0.10" }
+sha1 = { version = "0.11" }
+sha2 = { version = "0.11" }
 tar = { version = "0.4", default-features = false }
 tempfile = "3"
 thiserror = "2"
@@ -50,7 +50,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 url = "2"
 
 [target.'cfg(not(target_os = "macos"))'.dependencies]
-mimalloc = { version = "0.1", default-features = false }
+mimalloc = { version = "3.7", default-features = false }
 
 [profile.release]
 opt-level = 3

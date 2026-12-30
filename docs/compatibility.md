@@ -20,8 +20,8 @@ project at any time.
   with those of `npm ci`, scripts included.
 - `tests/compatibility/formats.sh` starts from version 1 and 2 lockfiles.
 
-All of these pass on macOS with npm 11.21.3. CI is set up for Linux and Windows,
-but has not run yet: there the code is type-checked only.
+All of these pass on macOS with npm 11.21.3. CI repeats them on Linux, except for
+`files.sh`, and runs the test suite on macOS, Linux and Windows.
 
 The reference is npm 11.21. Other versions, including earlier releases of npm 11,
 make slightly different choices.

@@ -5,9 +5,9 @@ Changes that users will notice. The format follows
 [Semantic Versioning](https://semver.org/). Before 1.0, minor versions may
 contain breaking changes.
 
-## Unreleased
+## 0.1.0 - 2026-12-30
 
-The first version, 0.1.0.
+The first version.
 
 ### Added
 

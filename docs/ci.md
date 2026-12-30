@@ -13,8 +13,8 @@ bars.
 
 ## GitHub Actions
 
-There are no prebuilt binaries yet, so this workflow builds hoistpm once and caches
-it. Pin a commit you have reviewed.
+There are no prebuilt binaries yet, so this workflow builds hoistpm once and
+caches it.
 
 ```yaml
 name: Build
@@ -23,8 +23,7 @@ jobs:
   build:
     runs-on: macos-latest
     env:
-      HOISTPM_REPOSITORY: https://github.com/bhuvaneshwararaja/hoistpm
-      HOISTPM_COMMIT: <commit sha>
+      HOISTPM_VERSION: 0.1.0
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,9 +33,9 @@ jobs:
         id: hoistpm
         with:
           path: ~/.cargo/bin/hoistpm
-          key: hoistpm-${{ runner.os }}-${{ runner.arch }}-${{ env.HOISTPM_COMMIT }}
+          key: hoistpm-${{ runner.os }}-${{ runner.arch }}-${{ env.HOISTPM_VERSION }}
       - if: steps.hoistpm.outputs.cache-hit != 'true'
-        run: cargo install --locked --git "$HOISTPM_REPOSITORY" --rev "$HOISTPM_COMMIT" hoistpm
+        run: cargo install --locked hoistpm --version "$HOISTPM_VERSION"
       - uses: actions/cache@v4
         with:
           path: ~/.hoistpm
@@ -46,7 +45,7 @@ jobs:
       - run: hoistpm run build
 ```
 
-The example uses macOS because hoistpm has not been tested on Linux yet.
+For Linux, use `ubuntu-latest`.
 
 ## Cache the store
 

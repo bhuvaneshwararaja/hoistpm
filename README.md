@@ -35,8 +35,8 @@ it all for a whole organization. See [Security](docs/security.md).
 
 hoistpm is new. Know this before you rely on it:
 
-- It is tested on **macOS only**. The Linux and Windows code compiles, but has
-  not been run yet.
+- The automated tests run on macOS, Linux and Windows, but it has been used and
+  measured on **macOS only**.
 - Some npm commands are missing, such as `link` and `unpublish`, and so is
   signature verification. See the
   [known differences](docs/compatibility.md#known-differences).
@@ -45,12 +45,10 @@ hoistpm is new. Know this before you rely on it:
 
 ## Install
 
-Build it from source with [Rust](https://rustup.rs) 1.89 or newer:
+With [Rust](https://rustup.rs) 1.89 or newer:
 
 ```sh
-git clone https://github.com/bhuvaneshwararaja/hoistpm.git hoistpm
-cd hoistpm
-cargo install --locked --path crates/hoistpm
+cargo install --locked hoistpm
 ```
 
 Node.js is needed only to run scripts.

@@ -6,27 +6,25 @@ existing project without converting anything.
 
 ## Install hoistpm
 
-There are no prebuilt binaries yet. Build it from source with
+There are no prebuilt binaries yet. Cargo builds it from source, which needs
 [Rust](https://rustup.rs) 1.89 or newer and a C compiler:
 
 ```sh
-git clone https://github.com/bhuvaneshwararaja/hoistpm.git hoistpm
-cd hoistpm
-cargo install --locked --path crates/hoistpm
+cargo install --locked hoistpm
 hoistpm --version
 ```
 
 `cargo install` puts the binary in `~/.cargo/bin`. Node.js is needed to run
 scripts and your application, not to install packages.
 
-To get `rnpx`, link the binary under that name:
+To get `hoistx`, link the binary under that name:
 
 ```sh
-ln -s ~/.cargo/bin/hoistpm ~/.cargo/bin/rnpx
+ln -s ~/.cargo/bin/hoistpm ~/.cargo/bin/hoistx
 ```
 
-> **Platforms.** hoistpm is tested on macOS. The Linux and Windows code compiles,
-> but nobody has run it there yet. Reports are welcome.
+> **Platforms.** The automated tests run on macOS, Linux and Windows. Daily use
+> and benchmarks were on macOS only, so reports from other systems are welcome.
 
 ## Try it on a project
 

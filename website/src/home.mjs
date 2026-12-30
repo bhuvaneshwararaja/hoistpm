@@ -103,7 +103,7 @@ Changing to 19.3.1 (breaking by semver):
 <section class="status">
 <div class="intro"><h2>What to know before you rely on it</h2></div>
 <ul>
-<li><b>Tested on macOS only.</b> The Linux and Windows code compiles, but nobody has run it there yet.</li>
+<li><b>Used on macOS only.</b> The automated tests also pass on Linux and Windows, but nobody has relied on it there yet.</li>
 <li><b>Built from source.</b> There are no prebuilt binaries so far.</li>
 <li><b>Some npm commands are missing.</b> <a href="compatibility.html#known-differences">Known differences</a> lists them.</li>
 </ul>

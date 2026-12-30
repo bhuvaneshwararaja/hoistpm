@@ -39,7 +39,7 @@ cargo test --workspace
 ```
 
 If you changed how versions or trees are resolved, also compare with npm. These
-need npm 11 and the network:
+need npm 11.21 (`npm install --global npm@11.21.3`) and the network:
 
 ```sh
 cargo build --release
@@ -51,6 +51,12 @@ tests/compatibility/formats.sh     # from old lockfile versions
 
 If you changed speed or memory, include numbers from `benchmarks/run.mjs` from
 before and after.
+
+## Releasing
+
+Maintainers only. Raise `version` in `Cargo.toml`, both in `[workspace.package]`
+and for the `hoistpm-*` dependencies, date the section in `CHANGELOG.md`, commit,
+and run `scripts/publish.sh`. A published version cannot be replaced.
 
 ## Guidelines
 
